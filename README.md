@@ -28,7 +28,7 @@ Projekt tworzony z myślą o moim synu — i o każdym uczniu, który chce powt�
 ### Sposób 2 — online przez GitHub Pages
 Jeśli repozytorium ma włączone GitHub Pages, otwórz stronę główną projektu i kliknij temat, który Cię interesuje.
 
-Adres: `https://n0081183.github.io/liceum-quizy/
+Adres: https://n0081183.github.io/liceum-quizy/
 
 ## 📱 Wymagania
 
