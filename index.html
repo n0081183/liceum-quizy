@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liceum – Quizy i Aplikacje do Nauki</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap');
+
+    :root {
+      --bg: #f0ede6;
+      --bg2: #faf9f6;
+      --card: #ffffff;
+      --text: #1a1917;
+      --muted: #6b6560;
+      --line: #ddd7ce;
+      --shadow: 0 4px 24px rgba(30,25,18,0.07);
+      --radius: 20px;
+      --font: 'DM Sans', system-ui, sans-serif;
+      --font-display: 'DM Serif Display', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(26,86,219,0.06), transparent 50%),
+        radial-gradient(ellipse at 80% 0%, rgba(13,107,102,0.06), transparent 50%),
+        linear-gradient(180deg, var(--bg2), var(--bg));
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ─── HERO ─── */
+    header {
+      text-align: center;
+      padding: 64px 24px 48px;
+    }
+    header .emoji-row {
+      font-size: 2.4rem;
+      letter-spacing: 8px;
+      margin-bottom: 20px;
+      animation: fadeDown 0.6s ease-out;
+    }
+    header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      animation: fadeDown 0.6s ease-out 0.1s both;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto;
+      animation: fadeDown 0.6s ease-out 0.2s both;
+    }
+    header .badge {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 6px 16px;
+      background: rgba(13,107,102,0.08);
+      color: #0d6b66;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      animation: fadeDown 0.6s ease-out 0.3s both;
+    }
+
+    /* ─── CARDS ─── */
+    .subjects { margin-bottom: 40px; }
+    .subject-group {
+      margin-bottom: 32px;
+      animation: fadeUp 0.5s ease-out both;
+    }
+    .subject-group:nth-child(1) { animation-delay: 0.25s; }
+    .subject-group:nth-child(2) { animation-delay: 0.35s; }
+    .subject-group:nth-child(3) { animation-delay: 0.45s; }
+    .subject-group:nth-child(4) { animation-delay: 0.55s; }
+
+    .subject-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(30,25,18,0.12);
+    }
+    .card:active { transform: translateY(0); }
+
+    .card-icon {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .card-body { flex: 1; min-width: 0; }
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .card-arrow {
+      flex-shrink: 0;
+      color: var(--line);
+      transition: color 0.2s, transform 0.2s;
+    }
+    .card:hover .card-arrow {
+      color: var(--text);
+      transform: translateX(3px);
+    }
+
+    /* colors per subject */
+    .icon-math   { background: #eef1ff; color: #3b5bdb; }
+    .icon-bio    { background: #e8f5e9; color: #2e7d32; }
+    .icon-chem   { background: #fff3e0; color: #e65100; }
+    .icon-pol    { background: #fce4ec; color: #ad1457; }
+
+    /* ─── DISCLAIMER ─── */
+    .disclaimer {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.5s ease-out 0.6s both;
+    }
+    .disclaimer h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #8b5a1e;
+    }
+    .disclaimer p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 20px 24px 48px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      animation: fadeUp 0.5s ease-out 0.7s both;
+    }
+    footer a { color: var(--muted); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 520px) {
+      header { padding: 48px 16px 36px; }
+      .card { padding: 16px 18px; gap: 14px; }
+      .card-icon { width: 44px; height: 44px; font-size: 1.25rem; border-radius: 12px; }
+      .card-title { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="emoji-row">📐 🧬 🧪 📜</div>
+    <h1>Liceum – Quizy do Nauki</h1>
+    <p>Interaktywne aplikacje do powtórki i testowania wiedzy z zakresu 1. klasy liceum.</p>
+    <span class="badge">1 KLASA LO • OFFLINE • ZA DARMO</span>
+  </header>
+
+  <div class="container">
+    <div class="subjects">
+
+      <!-- MATEMATYKA -->
+      <div class="subject-group">
+        <div class="subject-label">Matematyka</div>
+
+        <a class="card" href="Liczby_rzeczywiste.html">
+          <div class="card-icon icon-math">📐</div>
+          <div class="card-body">
+            <div class="card-title">Liczby rzeczywiste</div>
+            <div class="card-desc">Zbiory liczbowe, oś liczbowa, wartość bezwzględna, potęgi i pierwiastki</div>
+          </div>
+          <svg class="card-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <a class="card" href="zbiory-przedzialy-quiz.html">
+          <div class="card-icon icon-math">∩</div>
+          <div class="card-body">
+            <div class="card-title">Zbiory i przedziały</div>
+            <div class="card-desc">Działania na zbiorach, przedziały liczbowe, zapis i odczyt</div>
+          </div>
+          <svg class="card-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <!-- BIOLOGIA -->
+      <div class="subject-group">
+        <div class="subject-label">Biologia</div>
+
+        <a class="card" href="Biologia_komorka.html">
+          <div class="card-icon icon-bio">🧬</div>
+          <div class="card-body">
+            <div class="card-title">Budowa komórki</div>
+            <div class="card-desc">Organella, błona komórkowa, różnice między komórką roślinną a zwierzęcą</div>
+          </div>
+          <svg class="card-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <!-- CHEMIA -->
+      <div class="subject-group">
+        <div class="subject-label">Chemia</div>
+
+        <a class="card" href="tlenki_wodorki_wodorotlenki.html">
+          <div class="card-icon icon-chem">🧪</div>
+          <div class="card-body">
+            <div class="card-title">Tlenki, wodorki i wodorotlenki</div>
+            <div class="card-desc">Nazewnictwo, wzory, reakcje otrzymywania, właściwości</div>
+          </div>
+          <svg class="card-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <!-- POLSKI -->
+      <div class="subject-group">
+        <div class="subject-label">Język polski</div>
+
+        <a class="card" href="aplikacja_sredniowiecze_Michal_v2.html">
+          <div class="card-icon icon-pol">📜</div>
+          <div class="card-body">
+            <div class="card-title">Średniowiecze</div>
+            <div class="card-desc">Epoka literacka — filozofia, gatunki, najważniejsze dzieła</div>
+          </div>
+          <svg class="card-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <h3>⚠️ Zastrzeżenie</h3>
+      <p>
+        Materiały mają charakter wyłącznie edukacyjny i pomocniczy. Mogą zawierać błędy lub nieścisłości.
+        Autor nie ponosi żadnej odpowiedzialności za poprawność treści ani za skutki ich wykorzystania.
+        Quizy nie zastępują podręczników ani zajęć szkolnych — traktuj je jako dodatkowe narzędzie do powtórek.
+        Znalazłeś błąd? Zgłoś go w zakładce Issues na GitHubie.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    Każda aplikacja to pojedynczy plik HTML — działa offline, bez instalacji, na każdym urządzeniu.<br>
+    Licencja MIT — kopiuj, modyfikuj, udostępniaj.
+  </footer>
+
+</body>
+</html>

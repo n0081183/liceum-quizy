@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tlenki, Wodorki i Wodorotlenki - Kompendium 1 LO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --card-bg: #fff;
+            --primary-color: #2b6cb0;
+            --secondary-color: #4299e1;
+            --accent-color: #ed8936;
+            --success-color: #48bb78;
+            --error-color: #f56565;
+            --border-color: #e2e8f0;
+            --nav-bg: #2d3748;
+            --nav-text: #fff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-color: #e2e8f0;
+            --card-bg: #2d3748;
+            --primary-color: #63b3ed;
+            --secondary-color: #4299e1;
+            --accent-color: #f6ad55;
+            --success-color: #68d391;
+            --error-color: #fc8181;
+            --border-color: #4a5568;
+            --nav-bg: #1a202c;
+            --nav-text: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; transition: all 0.3s ease; }
+        
+        /* Layout */
+        header { background-color: var(--nav-bg); color: var(--nav-text); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 1.5rem; font-weight: 700; }
+        .theme-toggle { background: none; border: 1px solid var(--nav-text); color: var(--nav-text); padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+        .theme-toggle:hover { background-color: rgba(255,255,255,0.1); }
+
+        nav { display: flex; gap: 1rem; background: var(--card-bg); padding: 1rem 2rem; border-bottom: 1px solid var(--border-color); overflow-x: auto; white-space: nowrap; }
+        nav button { background: none; border: none; font-size: 1rem; font-weight: 600; color: var(--text-color); cursor: pointer; padding: 0.5rem 1rem; border-radius: 5px; transition: 0.2s; }
+        nav button.active, nav button:hover { background-color: var(--primary-color); color: #fff; }
+
+        main { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+        section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typography & Components */
+        h2 { color: var(--primary-color); margin-bottom: 1rem; font-size: 2rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem; }
+        h3 { margin: 1.5rem 0 0.5rem 0; color: var(--secondary-color); }
+        p { margin-bottom: 1rem; }
+        ul, ol { margin-left: 2rem; margin-bottom: 1rem; }
+        .card { background: var(--card-bg); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; margin-right: 0.5rem; }
+        .badge-tlenki { background: #ebf8ff; color: #2b6cb0; }
+        .badge-wodorki { background: #f0fff4; color: #2f855a; }
+        .badge-wodorotlenki { background: #fff5f5; color: #c53030; }
+
+        .btn { display: inline-block; background-color: var(--primary-color); color: #fff; padding: 0.8rem 1.5rem; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: 0.2s; margin: 0.5rem 0; }
+        .btn:hover { background-color: var(--secondary-color); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary-color); color: var(--text-color); }
+        .btn-outline:hover { background: var(--primary-color); color: #fff; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; background: var(--card-bg); }
+        th, td { padding: 1rem; border: 1px solid var(--border-color); text-align: left; }
+        th { background-color: var(--primary-color); color: #fff; }
+
+        /* Flashcards */
+        .flashcard-container { perspective: 1000px; width: 100%; max-width: 600px; height: 300px; margin: 0 auto 2rem; }
+        .flashcard { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; }
+        .flashcard.is-flipped { transform: rotateY(180deg); }
+        .flashcard-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); background: var(--card-bg); border: 2px solid var(--primary-color); font-size: 1.2rem; }
+        .flashcard-back { transform: rotateY(180deg); background: var(--primary-color); color: #fff; flex-direction: column; }
+        .flashcard-controls { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+        /* Test */
+        .test-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .progress-bar { width: 100%; height: 10px; background: var(--border-color); border-radius: 5px; margin: 1rem 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary-color); width: 0%; transition: width 0.3s; }
+        .question-box { margin-bottom: 2rem; }
+        .answers { display: flex; flex-direction: column; gap: 0.8rem; }
+        .answer-btn { text-align: left; padding: 1rem; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 8px; cursor: pointer; font-size: 1rem; transition: 0.2s; color: var(--text-color); }
+        .answer-btn:hover:not(:disabled) { border-color: var(--primary-color); }
+        .answer-btn.correct { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+        .answer-btn.wrong { background: var(--error-color); color: #fff; border-color: var(--error-color); }
+        .answer-btn:disabled { cursor: not-allowed; }
+        .feedback { margin-top: 1rem; padding: 1rem; border-radius: 8px; display: none; background: var(--card-bg); border-left: 4px solid var(--primary-color); }
+        
+        /* Tasks */
+        .task { border-left: 4px solid var(--accent-color); padding-left: 1rem; margin-bottom: 1.5rem; }
+        .solution { display: none; margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.05); border-radius: 5px; }
+
+        /* Helpers */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .alert { padding: 1rem; border-radius: 5px; margin-bottom: 1rem; background-color: rgba(237, 137, 54, 0.2); border-left: 4px solid var(--accent-color); }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 1rem; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Chemia 1 LO: Tlenki, Wodorki, Wodorotlenki</h1>
+        <button class="theme-toggle" onclick="toggleTheme()">Przełącz motyw 🌓</button>
+    </header>
+
+    <nav id="main-nav">
+        <button class="active" onclick="showSection('start')">Start</button>
+        <button onclick="showSection('teoria')">Teoria</button>
+        <button onclick="showSection('powtorka')">Wzory i Reakcje</button>
+        <button onclick="showSection('fiszki')">Fiszki</button>
+        <button onclick="showSection('test')">Test</button>
+        <button onclick="showSection('zadania')">Zadania</button>
+    </nav>
+
+    <main>
+        <section id="start" class="active">
+            <div class="card">
+                <h2>Witaj w module: Związki Nieorganiczne</h2>
+                <p>Ta aplikacja to kompletne kompendium wiedzy dla ucznia 1 klasy liceum. Dowiesz się tutaj wszystkiego, czego potrzebujesz na sprawdzian z systematyki związków nieorganicznych.</p>
+                <p><strong>Czego się nauczysz?</strong></p>
+                <ul>
+                    <li>Rozpoznawać wzory tlenków, wodorków i wodorotlenków.</li>
+                    <li>Nazywać te związki oraz tworzyć ich wzory na podstawie nazw.</li>
+                    <li>Rozróżniać charakter chemiczny tlenków (kwasowy, zasadowy, obojętny, amfoteryczny).</li>
+                    <li>Pisać i bilansować podstawowe równania reakcji otrzymywania i właściwości.</li>
+                </ul>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;">
+                    <button class="btn" onclick="showSection('teoria')">📚 Ucz się teorii</button>
+                    <button class="btn" onclick="showSection('fiszki')">🗂 Przerób fiszki</button>
+                    <button class="btn" onclick="showSection('test')">📝 Rozwiąż test</button>
+                </div>
+            </div>
+            <div class="alert">
+                <strong>Najczęstsza pułapka:</strong> Uczniowie często mylą tlenki z wodorotlenkami w zapisie, albo zapominają, że nie każdy wodorotlenek jest zasadą! Zwracaj uwagę na definicje.
+            </div>
+        </section>
+
+        <section id="teoria">
+            <h2>Teoria - Kompendium</h2>
+            <div style="margin-bottom: 1rem;">
+                <input type="text" id="theorySearch" placeholder="Szukaj w teorii..." style="width: 100%; padding: 0.8rem; border-radius: 5px; border: 1px solid var(--border-color);" onkeyup="filterTheory()">
+            </div>
+
+            <div class="theory-block" data-topic="tlenki">
+                <div class="card">
+                    <h3><span class="badge badge-tlenki">1</span> Tlenki</h3>
+                    <p><strong>Definicja:</strong> Tlenki to dwupierwiastkowe związki chemiczne tlenu z innym pierwiastkiem (metalem lub niemetalem), w których tlen występuje zawsze na <strong>-II stopniu utlenienia</strong>.</p>
+                    <p><strong>Wzór ogólny:</strong> E<sub>n</sub>O<sub>m</sub> (gdzie E - symbol pierwiastka, O - tlen, n, m - indeksy stechiometryczne).</p>
+                    
+                    <h4>Nazewnictwo</h4>
+                    <p>Słowo "tlenek" + nazwa pierwiastka w dopełniaczu + (wartościowość pierwiastka cyframi rzymskimi, jeśli pierwiastek ma więcej niż jedną wartościowość).</p>
+                    <ul>
+                        <li>Na₂O - tlenek sodu (sód ma zawsze wart. I, więc nie piszemy)</li>
+                        <li>SO₂ - tlenek siarki(IV)</li>
+                        <li>SO₃ - tlenek siarki(VI)</li>
+                        <li>Fe₂O₃ - tlenek żelaza(III)</li>
+                    </ul>
+
+                    <h4>Podział tlenków ze względu na charakter chemiczny:</h4>
+                    <ul>
+                        <li><strong>Zasadowe:</strong> reagują z kwasami dając sól i wodę. Tlenki metali aktywnych (np. Na₂O, CaO) reagują też z wodą tworząc zasady.</li>
+                        <li><strong>Kwasowe (bezwodniki kwasowe):</strong> reagują z zasadami dając sól i wodę. Większość reaguje z wodą tworząc kwasy (np. SO₃, CO₂, P₄O₁₀). Wyjątek: SiO₂ nie reaguje z wodą!</li>
+                        <li><strong>Amfoteryczne:</strong> reagują zarówno z kwasami, jak i z silnymi zasadami. NIE reagują z wodą! (np. Al₂O₃, ZnO, CuO).</li>
+                        <li><strong>Obojętne:</strong> nie reagują z kwasami, zasadami ani z wodą. Są to: CO, NO, N₂O.</li>
+                    </ul>
+
+                    <h4>Otrzymywanie tlenków</h4>
+                    <ol>
+                        <li>Bezpośrednia synteza (spalanie pierwiastków): C + O₂ → CO₂</li>
+                        <li>Rozkład termiczny wodorotlenków/soli: Cu(OH)₂ --(T)→ CuO + H₂O</li>
+                        <li>Utlenianie tlenków o niższym stopniu utlenienia: 2CO + O₂ → 2CO₂</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="theory-block" data-topic="wodorki">
+                <div class="card">
+                    <h3><span class="badge badge-wodorki">2</span> Wodorki</h3>
+                    <p><strong>Definicja:</strong> Wodorki to dwupierwiastkowe związki wodoru z innymi pierwiastkami.</p>
+                    <p><strong>Wzór ogólny:</strong> Zależy od bloku. Dla bloków s i p to często EH<sub>n</sub> (dla grup 1-15) lub H<sub>n</sub>E (dla grup 16 i 17).</p>
+
+                    <h4>Podział i właściwości:</h4>
+                    <p>Wodorki dzielimy głownie na wodorki metali (typu solnego) i wodorki niemetali (kowalencyjne).</p>
+                    <ul>
+                        <li><strong>Wodorki metali (np. NaH, CaH₂):</strong> Budowa jonowa. Wodór ma tutaj stopień utlenienia <strong>-I</strong>. Są ciałami stałymi. Gwałtownie reagują z wodą wydzielając wodór: <br> NaH + H₂O → NaOH + H₂↑</li>
+                        <li><strong>Wodorki niemetali (np. HCl, H₂S, NH₃, CH₄):</strong> Budowa cząsteczkowa. Wodór ma stopień utlenienia <strong>+I</strong>. Zazwyczaj gazy. Ich wodne roztwory mogą mieć charakter:
+                            <ul>
+                                <li><em>Kwasowy</em>: HCl (kwas solny), H₂S (kwas siarkowodorowy)</li>
+                                <li><em>Zasadowy</em>: NH₃ (woda amoniakalna)</li>
+                                <li><em>Obojętny</em>: CH₄ (metan)</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h4>Nazewnictwo</h4>
+                    <p>Słowo "wodorek" + nazwa pierwiastka (np. CaH₂ - wodorek wapnia). Dla wodorków niemetali stosuje się często nazwy zwyczajowe (amoniak, metan) lub nazwy systematyczne typu siarkowodór, chlorowodór.</p>
+                </div>
+            </div>
+
+            <div class="theory-block" data-topic="wodorotlenki">
+                <div class="card">
+                    <h3><span class="badge badge-wodorotlenki">3</span> Wodorotlenki</h3>
+                    <p><strong>Definicja:</strong> Związki chemiczne zbudowane z kationów metalu (lub kationu amonu NH₄⁺) i anionów wodorotlenkowych (OH⁻).</p>
+                    <p><strong>Wzór ogólny:</strong> M(OH)<sub>n</sub> (gdzie M - metal, n - wartościowość metalu i jednocześnie liczba grup OH).</p>
+
+                    <h4>Pojęcie zasady</h4>
+                    <p class="alert">Zasady to <strong>rozpuszczalne w wodzie wodorotlenki</strong>. Należą do nich wodorotlenki metali grupy 1 (litowców) oraz grupy 2 (wapniowców, oprócz berylu i magnezu). Pozostałe wodorotlenki to osady (nie rozpuszczają się, więc NIE są zasadami!).</p>
+
+                    <h4>Otrzymywanie</h4>
+                    <ol>
+                        <li>Zasady: metal aktywny + woda → wodorotlenek + wodór<br>2Na + 2H₂O → 2NaOH + H₂↑</li>
+                        <li>Zasady: tlenek metalu aktywnego + woda → wodorotlenek<br>CaO + H₂O → Ca(OH)₂</li>
+                        <li>Wodorotlenki nierozpuszczalne: sól metalu + zasada → wodorotlenek(osad) + nowa sól<br>CuCl₂ + 2NaOH → Cu(OH)₂↓ + 2NaCl</li>
+                    </ol>
+
+                    <h4>Właściwości chemiczne (Zasady)</h4>
+                    <ul>
+                        <li>Zmieniają barwę wskaźników (fenoloftaleina - malinowa, papierek wskaźnikowy - niebieski).</li>
+                        <li>Reagują z kwasami (reakcja zobojętniania): NaOH + HCl → NaCl + H₂O</li>
+                        <li>Reagują z tlenkami kwasowymi: 2NaOH + CO₂ → Na₂CO₃ + H₂O</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="powtorka">
+            <h2>Wzory i Reakcje - Tablice</h2>
+            
+            <div class="card">
+                <h3>Najważniejsze wzory</h3>
+                <table>
+                    <tr><th>Grupa</th><th>Przykłady</th><th>Uwagi</th></tr>
+                    <tr>
+                        <td><strong>Tlenki</strong></td>
+                        <td>Na₂O, CaO, CO₂, SO₃, Al₂O₃, CO, NO</td>
+                        <td>Zwróć uwagę na CO, NO, N₂O - są to jedyne tlenki obojętne. Al₂O₃ i ZnO są amfoteryczne.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Wodorki</strong></td>
+                        <td>NaH, CaH₂, CH₄, NH₃, H₂S, HCl</td>
+                        <td>NaH i CaH₂ to twarde ciała stałe (jonowe). Pozostałe wymienione to gazy w temp. pokojowej.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Wodorotlenki</strong></td>
+                        <td>NaOH, KOH, Ca(OH)₂, Al(OH)₃, Cu(OH)₂</td>
+                        <td>NaOH, KOH i Ca(OH)₂ to zasady. Al(OH)₃ to amfoteryczny osad. Cu(OH)₂ to niebieski osad.</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>Kluczowe Typy Reakcji</h3>
+                <div class="grid-3">
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Metal aktywny + woda</strong>
+                        <br><br><code>2K + 2H₂O → 2KOH + H₂↑</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Powstaje zasada i wydziela się bezbarwny gaz palny (wodór).</p>
+                    </div>
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Tlenek metalu + woda</strong>
+                        <br><br><code>BaO + H₂O → Ba(OH)₂</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Tylko dla tlenków metali gr. 1 i 2 (bez Be i Mg). Powstaje zasada.</p>
+                    </div>
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Tlenek kwasowy + woda</strong>
+                        <br><br><code>SO₃ + H₂O → H₂SO₄</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Tworzenie kwasów tlenowych. Uwaga: SiO₂ tak nie reaguje.</p>
+                    </div>
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Tlenek zasadowy + kwas</strong>
+                        <br><br><code>CuO + 2HCl → CuCl₂ + H₂O</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Zwykła reakcja powstawania soli.</p>
+                    </div>
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Zobojętnianie</strong>
+                        <br><br><code>NaOH + HNO₃ → NaNO₃ + H₂O</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Kwas i zasada "gaszą się" wzajemnie tworząc sól i wodę.</p>
+                    </div>
+                    <div style="border:1px solid var(--border-color); padding: 1rem; border-radius: 5px;">
+                        <strong>Rozkład wodorotlenku</strong>
+                        <br><br><code>Cu(OH)₂ --(T)→ CuO + H₂O</code>
+                        <p style="font-size: 0.85rem; margin-top:0.5rem; color: var(--secondary-color);">Nierozpuszczalne wodorotlenki pod wpływem temperatury rozpadają się.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="fiszki">
+            <h2>Fiszki Interaktywne</h2>
+            <div class="test-config">
+                <button class="btn btn-outline" onclick="loadFlashcards()">🔄 Losuj nową fiszkę</button>
+                <div style="text-align: right; padding: 0.5rem;">Fiszka: <span id="fc-counter">1</span> / 30</div>
+            </div>
+
+            <div class="flashcard-container" onclick="document.getElementById('flashcard').classList.toggle('is-flipped')">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-face" id="fc-front">Kliknij "Losuj" aby rozpocząć</div>
+                    <div class="flashcard-face flashcard-back" id="fc-back">Odwróć fiszkę...</div>
+                </div>
+            </div>
+
+            <div class="flashcard-controls">
+                <button class="btn" style="background-color: var(--error-color)" onclick="nextFlashcard()">❌ Powtórzę</button>
+                <button class="btn" style="background-color: var(--success-color)" onclick="nextFlashcard()">✅ Umiem</button>
+            </div>
+        </section>
+
+        <section id="test">
+            <h2>Wielki Test z Systematyki (60 pytań)</h2>
+            
+            <div id="test-setup" class="card">
+                <h3>Skonfiguruj test</h3>
+                <p>Wybierz tryb testu. System posiada bazę dokładnie 60 pytań (22 tlenki, 18 wodorki, 20 wodorotlenki).</p>
+                <div class="test-config">
+                    <button class="btn" onclick="startTest('all')">📚 Rozwiąż wszystkie 60 pytań</button>
+                    <button class="btn" onclick="startTest('random20')">🎲 20 losowych pytań</button>
+                    <button class="btn" onclick="startTest('tlenki')">🔴 Tylko Tlenki (22)</button>
+                    <button class="btn" onclick="startTest('wodorki')">🟢 Tylko Wodorki (18)</button>
+                    <button class="btn" onclick="startTest('wodorotlenki')">🔵 Tylko Wodorotlenki (20)</button>
+                    <button class="btn btn-outline" onclick="startTest('mistakes')" id="btn-mistakes" style="display:none;">⚠️ Powtórz błędy</button>
+                </div>
+            </div>
+
+            <div id="test-active" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="badge" id="test-category">Kategoria</span>
+                    <strong id="test-score">Punkty: 0</strong>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="test-progress"></div>
+                </div>
+                <p style="text-align: right; font-size: 0.9rem;" id="test-counter">Pytanie 1 / 60</p>
+
+                <div class="card question-box">
+                    <h3 id="question-text" style="color: var(--text-color); margin-top: 0; margin-bottom: 1.5rem;">Treść pytania?</h3>
+                    <div class="answers" id="answers-container">
+                        </div>
+                    <div id="test-feedback" class="feedback">
+                        <strong id="feedback-status"></strong>
+                        <p id="feedback-explanation" style="margin-top: 0.5rem;"></p>
+                    </div>
+                    <button class="btn" id="btn-next-question" style="display: none; width: 100%; margin-top: 1rem;" onclick="nextQuestion()">Następne pytanie ➔</button>
+                </div>
+            </div>
+
+            <div id="test-results" class="card" style="display: none; text-align: center;">
+                <h2>Koniec testu!</h2>
+                <div style="font-size: 3rem; font-weight: bold; color: var(--primary-color); margin: 1rem 0;" id="result-score">0 / 0</div>
+                <h3 id="result-percent">0%</h3>
+                <p id="result-desc" style="font-size: 1.2rem; margin-bottom: 2rem;"></p>
+                
+                <div id="mistakes-list" style="text-align: left; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h4>Twoje błędy:</h4>
+                    <ul id="ul-mistakes" style="margin-top: 1rem; font-size: 0.95rem;"></ul>
+                </div>
+
+                <button class="btn" onclick="document.getElementById('test-setup').style.display='block'; document.getElementById('test-results').style.display='none';">Wróć do menu testu</button>
+            </div>
+        </section>
+
+        <section id="zadania">
+            <h2>Zadania Otwierające Umysł</h2>
+            <p>Spróbuj odpowiedzieć samodzielnie, a następnie kliknij "Pokaż rozwiązanie".</p>
+
+            <div id="tasks-container">
+                </div>
+        </section>
+
+    </main>
+
+<script>
+    // --- BAZA WIEDZY ---
+
+    const flashcardsData = [
+        { q: "Czym jest tlenek?", a: "Związek dwupierwiastkowy tlenu z innym pierwiastkiem, gdzie tlen jest na -II stopniu utlenienia." },
+        { q: "Jakie są 4 charaktery chemiczne tlenków?", a: "Kwasowe, zasadowe, amfoteryczne, obojętne." },
+        { q: "Wymień 3 tlenki obojętne.", a: "CO, NO, N₂O." },
+        { q: "Jak z wodą reagują tlenki amfoteryczne?", a: "W ogóle nie reagują z wodą." },
+        { q: "Wzór i nazwa zwyczajowa CaO?", a: "Tlenek wapnia. Wapno palone." },
+        { q: "Tlenek niemetalu, który NIE reaguje z wodą?", a: "Tlenek krzemu(IV) - SiO₂ (piasek)." },
+        { q: "Czym są wodorki?", a: "Dwupierwiastkowe związki wodoru z innym pierwiastkiem." },
+        { q: "Wodorek o charakterze zasadowym?", a: "Amoniak (NH₃)." },
+        { q: "Stopień utlenienia wodoru w NaH?", a: "-I (to wodorek metalu)." },
+        { q: "Co powstaje w reakcji CaH₂ + H₂O?", a: "Wodorotlenek wapnia (Ca(OH)₂) oraz wodór (H₂)." },
+        { q: "Wzór i charakter HCl?", a: "Chlorowodór. Charakter kwasowy." },
+        { q: "Zasada to...", a: "Rozpuszczalny w wodzie wodorotlenek (zazwyczaj gr. 1 i 2, bez Be i Mg)." },
+        { q: "Wzór wapna gaszonego?", a: "Ca(OH)₂ - wodorotlenek wapnia." },
+        { q: "Jaki kolor ma fenoloftaleina w zasadach?", a: "Malinowy." },
+        { q: "Podaj 3 przykłady wodorotlenków amfoterycznych.", a: "Al(OH)₃, Zn(OH)₂, Cu(OH)₂." },
+        { q: "Barwa wodorotlenku miedzi(II)?", a: "Niebieski osad." },
+        { q: "Jak powstają sole w reakcji zobojętniania?", a: "Kwas + Zasada → Sól + Woda." },
+        { q: "Jaki gaz wydziela się w reakcji sodu z wodą?", a: "Wodór (H₂)." },
+        { q: "Wzór i charakter tlenku SO₃?", a: "Tlenek siarki(VI). Charakter kwasowy (tworzy H₂SO₄)." },
+        { q: "Co to tlenki kwasowe (bezwodniki kwasowe)?", a: "Tlenki, które w reakcji z zasadami dają sole. Większość tworzy kwasy w reakcji z wodą." },
+        { q: "Wymień gazy szlachetne tworzące wodorki.", a: "Gazy szlachetne nie tworzą trwałych wodorków." },
+        { q: "Różnica między wodorotlenkiem a zasadą?", a: "Każda zasada jest wodorotlenkiem, ale nie każdy wodorotlenek jest zasadą (bo osady to nie zasady)." },
+        { q: "Wartościowość grupy OH?", a: "Zawsze (I)." },
+        { q: "Jak odróżnić tlenek kwasowy od zasadowego?", a: "Kwasowe to najczęściej tlenki niemetali (lub metali na wysokich st. utl.). Zasadowe to tlenki metali aktywnych." },
+        { q: "Wzór tlenku glinu?", a: "Al₂O₃." },
+        { q: "Czy CO₂ reaguje z NaOH?", a: "Tak, tworzy węglan sodu i wodę (jest to tlenek kwasowy)." },
+        { q: "Barwa oranżu metylowego w roztworze NaOH?", a: "Żółta." },
+        { q: "Wzór metanu?", a: "CH₄." },
+        { q: "Czy CuO rozpuszcza się w wodzie?", a: "Nie, to tlenek metalu ciężkiego (amfoteryczny)." },
+        { q: "Otrzymywanie CaO z CaCO₃?", a: "Rozkład termiczny (prażenie wapienia): CaCO₃ → CaO + CO₂." }
+    ];
+
+    const tasksData = [
+        { q: "Rozpoznaj typy tlenków ze względu na charakter chemiczny: CO₂, CaO, NO, Al₂O₃.", a: "CO₂ - kwasowy, CaO - zasadowy, NO - obojętny, Al₂O₃ - amfoteryczny." },
+        { q: "Napisz równanie reakcji otrzymywania wodorotlenku potasu, wiedząc, że metalem wyjściowym jest potas.", a: "2K + 2H₂O → 2KOH + H₂↑" },
+        { q: "Napisz wzory: tlenek ołowiu(IV), wodorek litu, wodorotlenek żelaza(III).", a: "PbO₂, LiH, Fe(OH)₃." },
+        { q: "Dlaczego wodny roztwór amoniaku ma odczyn zasadowy?", a: "Amoniak reaguje z wodą, wytwarzając jony wodorotlenkowe: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻." },
+        { q: "Co powstanie po dodaniu tlenku siarki(VI) do wody? Napisz równanie.", a: "Powstanie kwas siarkowy(VI). SO₃ + H₂O → H₂SO₄." },
+        { q: "Jak udowodnić, że wodorotlenek miedzi(II) nie jest zasadą?", a: "Nie rozpuszcza się w wodzie (tworzy osad), więc nie daje roztworu zasadowego i nie zabarwi fenoloftaleiny na malinowo z samej wody." },
+        { q: "Zapisz równanie reakcji wodorotlenku sodu z kwasem solnym.", a: "NaOH + HCl → NaCl + H₂O (reakcja zobojętniania)." },
+        { q: "Czy tlenek węgla(II) odbarwi wodę bromową lub zareaguje z NaOH?", a: "Tlenek węgla(II) to CO. Jest tlenkiem obojętnym, więc nie zareaguje z NaOH (ani z kwasami, ani z wodą)." },
+        { q: "Uzupełnij reakcję: CaH₂ + ... → Ca(OH)₂ + ...", a: "CaH₂ + 2H₂O → Ca(OH)₂ + 2H₂↑." },
+        { q: "Wskaż błąd we wzorze: CaOH. Wyjaśnij.", a: "Wapń (Ca) leży w grupie 2, więc ma wartościowość (II). Grupa OH ma wartościowość (I). Poprawny wzór to Ca(OH)₂." }
+    ];
+
+    // Dokładnie 60 pytań: 22 tlenki, 18 wodorki, 20 wodorotlenki.
+    const testQuestions = [
+        // TLENKI (22)
+        { id: 1, category: "Tlenki", question: "Czym są tlenki?", answers: ["Związki węgla i tlenu", "Związki dwupierwiastkowe, gdzie tlen jest na -II stopniu utlenienia", "Związki trójpierwiastkowe z tlenem", "Związki tlenu i wodoru"], correct: 1, exp: "Tlenki to związki tylko 2 pierwiastków, a tlen zawsze jest na -II stopniu." },
+        { id: 2, category: "Tlenki", question: "Który wzór to tlenek żelaza(III)?", answers: ["FeO", "Fe₂O", "Fe₂O₃", "Fe₃O₄"], correct: 2, exp: "Żelazo ma wart. III, tlen II. Reguła krzyżowa daje Fe₂O₃." },
+        { id: 3, category: "Tlenki", question: "Który tlenek to tlenek obojętny?", answers: ["CO₂", "CO", "CaO", "CuO"], correct: 1, exp: "CO, NO, N₂O to tlenki obojętne. Nie reagują z wodą, kwasami ani zasadami." },
+        { id: 4, category: "Tlenki", question: "Wybierz tlenek zasadowy:", answers: ["Na₂O", "SO₂", "NO", "P₄O₁₀"], correct: 0, exp: "Na₂O to tlenek metalu aktywnego (1. grupa), więc jest zasadowy." },
+        { id: 5, category: "Tlenki", question: "Wybierz tlenek kwasowy:", answers: ["BaO", "K₂O", "SO₃", "N₂O"], correct: 2, exp: "SO₃ to tlenek niemetalu z wysokim st. utlenienia, bezwodnik kwasu siarkowego(VI)." },
+        { id: 6, category: "Tlenki", question: "Tlenek glinu (Al₂O₃) ma charakter:", answers: ["Zasadowy", "Kwasowy", "Amfoteryczny", "Obojętny"], correct: 2, exp: "Al₂O₃ reaguje z kwasami i zasadami, ale nie reaguje z wodą." },
+        { id: 7, category: "Tlenki", question: "Co powstaje w reakcji CaO + H₂O?", answers: ["Kwas węglowy", "Wodorotlenek wapnia", "Tlen i wapń", "Reakcja nie zachodzi"], correct: 1, exp: "Tlenek metalu aktywnego i woda dają zasadę: Ca(OH)₂." },
+        { id: 8, category: "Tlenki", question: "Nazwa związku N₂O₅ to:", answers: ["Tlenek azotu(II)", "Tlenek azotu(V)", "Tlenek diazotu(III)", "Tlenek azotu(IV)"], correct: 1, exp: "Azot (2x) i tlen (5x). Wartościowość azotu = (5 * II)/2 = V." },
+        { id: 9, category: "Tlenki", question: "Który tlenek NIE zareaguje z wodą?", answers: ["SO₂", "Na₂O", "SiO₂", "P₄O₁₀"], correct: 2, exp: "SiO₂ (piasek) to wyjątek wśród tlenków kwasowych - nie reaguje z wodą." },
+        { id: 10, category: "Tlenki", question: "Jak odróżnić tlenek kwasowy od obojętnego?", answers: ["Obojętny reaguje z kwasem", "Kwasowy reaguje z zasadą, obojętny z niczym", "Kwasowy barwi fenoloftaleinę", "Kwasowy reaguje z kwasem"], correct: 1, exp: "Tlenki kwasowe (bezwodniki) reagują z zasadami dając sole. Obojętne nie wchodzą w takie reakcje." },
+        { id: 11, category: "Tlenki", question: "Wzór tlenku siarki(IV) to:", answers: ["SO₂", "SO₃", "S₂O₄", "S₄O₂"], correct: 0, exp: "Siarka (IV), tlen (II). S₂O₄ po skróceniu to SO₂." },
+        { id: 12, category: "Tlenki", question: "Tlenki metali leżących w 1 i 2 grupie układu to przeważnie tlenki:", answers: ["Amfoteryczne", "Obojętne", "Kwasowe", "Zasadowe"], correct: 3, exp: "Są to metale aktywne, ich tlenki silnie reagują z wodą tworząc zasady." },
+        { id: 13, category: "Tlenki", question: "Tlenek węgla(IV) w reakcji z wodą tworzy:", answers: ["Tylko gazowy CO", "Zasadę", "Słaby, nietrwały kwas", "Nie reaguje"], correct: 2, exp: "CO₂ + H₂O ⇌ H₂CO₃ (nietrwały kwas węglowy)." },
+        { id: 14, category: "Tlenki", question: "Który zestaw zawiera same tlenki amfoteryczne?", answers: ["CO, NO, N₂O", "ZnO, Al₂O₃, CuO", "Na₂O, CaO, MgO", "SO₂, SO₃, CO₂"], correct: 1, exp: "Tlenki cynku, glinu i miedzi(II) to typowe tlenki amfoteryczne w szkole." },
+        { id: 15, category: "Tlenki", question: "Jak inaczej nazywamy tlenek wapnia?", answers: ["Wapno gaszone", "Wapno palone", "Kreda", "Gips"], correct: 1, exp: "CaO to wapno palone." },
+        { id: 16, category: "Tlenki", question: "Reakcja: SO₃ + 2NaOH → ... Podaj produkty.", answers: ["Na₂SO₄ + H₂O", "Na₂SO₃ + H₂O", "NaS + H₂O", "Reakcja nie zajdzie"], correct: 0, exp: "SO₃ to bezwodnik kwasu siarkowego(VI), więc powstanie sól siarczan(VI) sodu (Na₂SO₄)." },
+        { id: 17, category: "Tlenki", question: "Jak zmienia się charakter tlenków w okresie (od lewej do prawej)?", answers: ["Zasadowy -> Amfoteryczny -> Kwasowy", "Kwasowy -> Zasadowy -> Obojętny", "Wszystkie są zasadowe", "Brak zasady"], correct: 0, exp: "Od lewej (metale - zasadowe), przez środek (amfoteryczne), do prawej (niemetale - kwasowe)." },
+        { id: 18, category: "Tlenki", question: "W której reakcji NIE powstanie tlenek?", answers: ["C + O₂ →", "2Mg + O₂ →", "Rozkład termiczny Cu(OH)₂", "Na + H₂O →"], correct: 3, exp: "Sód z wodą daje NaOH i wodór, nie tlenek." },
+        { id: 19, category: "Tlenki", question: "Czym różni się NO od NO₂?", answers: ["Niczym", "NO to gaz obojętny, NO₂ reaguje z wodą (kwasowy)", "NO jest amfoteryczny", "NO₂ to tlenek zasadowy"], correct: 1, exp: "Tlenek azotu(II) jest obojętny, tlenek azotu(IV) z wodą tworzy kwasy." },
+        { id: 20, category: "Tlenki", question: "Który zapis przedstawia nadtlenek, a nie zwykły tlenek?", answers: ["H₂O", "H₂O₂", "Na₂O", "CO₂"], correct: 1, exp: "W H₂O₂ tlen ma nietypowy stopień utlenienia (-I)." },
+        { id: 21, category: "Tlenki", question: "Który tlenek odpowiada kwasowi azotowemu(V)?", answers: ["NO", "N₂O", "NO₂", "N₂O₅"], correct: 3, exp: "N₂O₅ + H₂O → 2HNO₃." },
+        { id: 22, category: "Tlenki", question: "Główny gaz powodujący efekt cieplarniany to tlenek:", answers: ["CO", "SO₂", "CO₂", "NO₂"], correct: 2, exp: "Tlenek węgla(IV) to podstawowy gaz cieplarniany." },
+
+        // WODORKI (18)
+        { id: 23, category: "Wodorki", question: "Czym jest wodorek?", answers: ["Związkiem tlenu z wodorem", "Związkiem metalu z węglem", "Dwupierwiastkowym związkiem pierwiastka z wodorem", "Kwasem tlenowym"], correct: 2, exp: "Wodorek to po prostu wodór z innym pierwiastkiem." },
+        { id: 24, category: "Wodorki", question: "Jaki stopień utlenienia ma wodór w wodorkach metali (np. NaH)?", answers: ["+I", "0", "-I", "-II"], correct: 2, exp: "Metale zawsze mają st. utl. dodatni, więc wodór w wodorkach metali to jon wodorkowy (H⁻)." },
+        { id: 25, category: "Wodorki", question: "Jaki stopień utlenienia ma wodór w wodorkach niemetali (np. HCl)?", answers: ["+I", "0", "-I", "-II"], correct: 0, exp: "Z niemetalami o wyższej elektroujemności (jak chlor), wodór jest na +I." },
+        { id: 26, category: "Wodorki", question: "Amoniak ma wzór:", answers: ["PH₃", "NH₄", "NH₃", "CH₄"], correct: 2, exp: "NH₃ to amoniak (wodorek azotu)." },
+        { id: 27, category: "Wodorki", question: "Który wodorek w wodzie wykazuje odczyn zasadowy?", answers: ["HCl", "H₂S", "CH₄", "NH₃"], correct: 3, exp: "Amoniak tworzy tzw. wodę amoniakalną, dającą zasadowy odczyn (jony OH⁻)." },
+        { id: 28, category: "Wodorki", question: "Wybierz wzór metanu:", answers: ["CH₄", "SiH₄", "NH₃", "CO₂"], correct: 0, exp: "Metan to wodorek węgla o wzorze CH₄." },
+        { id: 29, category: "Wodorki", question: "Siarkowodór to:", answers: ["S₂H", "HS₂", "H₂S", "H₂SO₄"], correct: 2, exp: "H₂S. W wodzie tworzy słaby kwas siarkowodorowy." },
+        { id: 30, category: "Wodorki", question: "Jak nazywamy wodne roztwory wodorków grupy 17 (chlorowcowodory)?", answers: ["Zasady", "Kwasami beztlenowymi", "Kwasami tlenowymi", "Amfoterami"], correct: 1, exp: "Np. roztwór wodny HCl to kwas solny (beztlenowy)." },
+        { id: 31, category: "Wodorki", question: "Który wodorek to ciało stałe o budowie jonowej?", answers: ["HCl", "CaH₂", "NH₃", "CH₄"], correct: 1, exp: "Wodorki metali (blok s) to ciała stałe jonowe." },
+        { id: 32, category: "Wodorki", question: "Co powstanie po wrzuceniu NaH do wody?", answers: ["Tlenek sodu i wodór", "Wodorotlenek sodu i wodór", "Sód i tlen", "Sól"], correct: 1, exp: "NaH + H₂O → NaOH + H₂↑." },
+        { id: 33, category: "Wodorki", question: "Gazy szlachetne (hel, neon) względem wodoru:", answers: ["Tworzą bardzo silne wodorki", "Tworzą kwasy", "Nie tworzą wodorków", "Reagują wybuchowo"], correct: 2, exp: "Helowce są bardzo bierne chemicznie." },
+        { id: 34, category: "Wodorki", question: "Odczyn wodnego roztworu chlorowodoru jest:", answers: ["Kwasowy", "Zasadowy", "Obojętny", "Amfoteryczny"], correct: 0, exp: "HCl w wodzie to kwas solny." },
+        { id: 35, category: "Wodorki", question: "Wodorek glinu ma wzór:", answers: ["AlH", "Al₂H₃", "AlH₂", "AlH₃"], correct: 3, exp: "Glin ma wart. III. Wodór w wodorkach ma wart. I. Stąd AlH₃." },
+        { id: 36, category: "Wodorki", question: "Który z poniższych związków to fosfan?", answers: ["FH₃", "PH₃", "P₂H₄", "P₄O₁₀"], correct: 1, exp: "Fosfan to historycznie fosforowodór, czyli PH₃." },
+        { id: 37, category: "Wodorki", question: "Charakterystyczną cechą wodorków metali jest to, że z wodą:", answers: ["Nie reagują", "Wydzielają tlen", "Wydzielają gazowy wodór", "Tworzą sole"], correct: 2, exp: "Jony H⁻ reagują z H⁺ z wody dając cząsteczkę H₂." },
+        { id: 38, category: "Wodorki", question: "Wodorki jakich pierwiastków mogą posiadać wiązania wodorowe między cząsteczkami?", answers: ["NaH, KH", "CH₄", "H₂O, NH₃, HF", "H₂S, HCl"], correct: 2, exp: "Silne wiązania wodorowe występują, gdy H łączy się z małymi elektroujemnymi atomami (F, O, N)." },
+        { id: 39, category: "Wodorki", question: "Czy wodorek węgla(IV) to poprawna, często używana nazwa?", answers: ["Tak, to jedyna nazwa", "Nie, używa się nazwy zwyczajowej 'metan'", "Nie, węgiel ma tu wart. II", "Tak, dla CO₂"], correct: 1, exp: "CH₄ nazywamy najczęściej metanem, rzadziej systematycznie." },
+        { id: 40, category: "Wodorki", question: "Odczyn czystej wody destylowanej, do której wprowadzono gazowy CH₄:", answers: ["Silnie kwasowy", "Obojętny", "Zasadowy", "Słabo kwasowy"], correct: 1, exp: "Metan (CH₄) to wodorek obojętny, praktycznie nierozpuszczalny i nie tworzący jonów." },
+
+        // WODOROTLENKI (20)
+        { id: 41, category: "Wodorotlenki", question: "Każdy wodorotlenek składa się z:", answers: ["Tlenu i wodoru", "Kationu metalu i anionu tlenkowego", "Kationu metalu (lub NH₄⁺) i grupy wodorotlenkowej OH", "Tylko z metali"], correct: 2, exp: "Grupa -OH (anion wodorotlenkowy) to charakterystyczna część." },
+        { id: 42, category: "Wodorotlenki", question: "Jaka jest wartościowość grupy -OH?", answers: ["(I)", "(II)", "(III)", "Zależy od metalu"], correct: 0, exp: "Grupa wodorotlenkowa ma zawsze wartościowość (I) (anion OH⁻)." },
+        { id: 43, category: "Wodorotlenki", question: "Który z wodorotlenków JEST zasadą?", answers: ["Cu(OH)₂", "Zn(OH)₂", "Fe(OH)₃", "KOH"], correct: 3, exp: "Zasady to rozpuszczalne w wodzie wodorotlenki (głównie grupy 1 i 2 bez Be, Mg). KOH to zasada." },
+        { id: 44, category: "Wodorotlenki", question: "Wzór wodorotlenku magnezu:", answers: ["MgOH", "Mg(OH)₂", "Mg₂OH", "MgO₂H₂"], correct: 1, exp: "Magnez z grupy 2. ma wart. (II). Grupa OH ma (I). Zatem Mg(OH)₂." },
+        { id: 45, category: "Wodorotlenki", question: "Który metal w reakcji z wodą utworzy wodorotlenek (zasadę)?", answers: ["Miedź", "Złoto", "Sód", "Srebro"], correct: 2, exp: "Tylko metale aktywne reagują bezpośrednio z wodą z wydzieleniem wodoru." },
+        { id: 46, category: "Wodorotlenki", question: "Zabarwienie papierka wskaźnikowego w wodnym roztworze NaOH będzie:", answers: ["Czerwone", "Niebieskie/zielone", "Brak zmiany", "Czarne"], correct: 1, exp: "Odczyn zasadowy barwi uniwersalny papierek na niebiesko-zielono." },
+        { id: 47, category: "Wodorotlenki", question: "Nazwa wodorotlenku Al(OH)₃ to:", answers: ["Wodorotlenek glinu(III)", "Wodorotlenek glinu", "Tlenowodorek glinu", "Zasada glinowa"], correct: 1, exp: "Glin ma tylko jedną wartościowość (III), więc w nazwie pomijamy cyfrę. Nie jest to zasada (nie rozp. się)." },
+        { id: 48, category: "Wodorotlenki", question: "Czym jest wapno gaszone?", answers: ["CaO", "CaCO₃", "Ca(OH)₂", "CaCl₂"], correct: 2, exp: "Gaszenie wapna: CaO + H₂O → Ca(OH)₂. To wapno gaszone." },
+        { id: 49, category: "Wodorotlenki", question: "Wybierz wodorotlenek amfoteryczny:", answers: ["NaOH", "Ba(OH)₂", "Zn(OH)₂", "LiOH"], correct: 2, exp: "Cynk, glin, miedź tworzą amfoteryczne wodorotlenki (reagują z kwasami i zasadami)." },
+        { id: 50, category: "Wodorotlenki", question: "Reakcja: CuCl₂ + 2NaOH → ... Co powstanie?", answers: ["Cu(OH)₂↓ + 2NaCl", "Cu + NaO", "Związek nie reaguje", "CuO + 2NaCl"], correct: 0, exp: "Sól1 + Zasada → Wodorotlenek↓ + Sól2. Wytrąca się niebieski osad Cu(OH)₂." },
+        { id: 51, category: "Wodorotlenki", question: "Która z metod to klasyczna reakcja zobojętniania?", answers: ["Metal + Woda", "Kwas + Zasada → Sól + Woda", "Tlenek + Kwas", "Rozkład termiczny"], correct: 1, exp: "Zobojętnianie to z definicji kwas + zasada dające sól i wodę." },
+        { id: 52, category: "Wodorotlenki", question: "Co to jest woda amoniakalna?", answers: ["Rozpuszczony amoniak NH₃(aq) pełniący rolę zasady", "Woda destylowana z gazem NH₂", "NH₄OH - czysty kwas", "Czysty skroplony amoniak"], correct: 0, exp: "Wodne roztwory amoniaku mają odczyn zasadowy, bo powstają jony NH₄⁺ i OH⁻." },
+        { id: 53, category: "Wodorotlenki", question: "Rozkład termiczny Cu(OH)₂ produkuje:", answers: ["Cu + H₂O + O₂", "CuO + H₂O", "Cu₂O + H₂", "Nie ulega rozkładowi"], correct: 1, exp: "Nierozpuszczalne wodorotlenki rozpadają się w wyższej temperaturze na odpowiedni tlenek i wodę." },
+        { id: 54, category: "Wodorotlenki", question: "Jaką barwę ma wodorotlenek żelaza(III)?", answers: ["Białą", "Niebieską", "Rdzawobrunatną", "Zieloną"], correct: 2, exp: "Fe(OH)₂ jest zielonkawy, ale Fe(OH)₃ ma kolor rdzy (brunatny)." },
+        { id: 55, category: "Wodorotlenki", question: "Do czego prowadzi nadmierny kontakt ze stężonym NaOH (sodą żrącą)?", answers: ["Do orzeźwienia", "Do oparzeń chemicznych i uszkodzenia tkanek", "Do powstania kwasu na skórze", "Nic się nie dzieje"], correct: 1, exp: "Mocne zasady mają właściwości żrące i niszczą m.in. białka (zmydlają tłuszcze)." },
+        { id: 56, category: "Wodorotlenki", question: "Jony odpowiedzialne za odczyn zasadowy roztworu to:", answers: ["H⁺", "O²⁻", "OH⁻", "H₃O⁺"], correct: 2, exp: "Aniony wodorotlenkowe odpowiadają za charakter zasadowy." },
+        { id: 57, category: "Wodorotlenki", question: "Z jakiego tlenku można otrzymać KOH dodając wodę?", answers: ["K₂O", "KO₂", "K₂O₂", "CuO"], correct: 0, exp: "Tlenek potasu (K₂O) z wodą daje KOH (K₂O + H₂O → 2KOH)." },
+        { id: 58, category: "Wodorotlenki", question: "Dysocjacja elektrolityczna NaOH przebiega następująco:", answers: ["NaOH ⇌ Na⁺ + O²⁻ + H⁺", "NaOH → Na⁺ + OH⁻", "NaOH → Na + OH", "Nie ulega dysocjacji"], correct: 1, exp: "Zasady (mocne elektrolity) dysocjują na kationy metalu i aniony OH⁻ (strzałka jednostronna)." },
+        { id: 59, category: "Wodorotlenki", question: "Dlaczego Al(OH)₃ nazywamy wodorotlenkiem amfoterycznym?", answers: ["Rozpuszcza się w wodzie", "Barwi fenoloftaleinę", "Reaguje zarówno z kwasami, jak i mocnymi zasadami", "Nie reaguje z niczym"], correct: 2, exp: "Amfoteryczny znaczy podwójny charakter (reaguje z HCl i z NaOH)." },
+        { id: 60, category: "Wodorotlenki", question: "Wybierz fałszywe zdanie:", answers: ["Zasady są wodorotlenkami.", "Wodorotlenek żelaza(II) to zasada.", "Kwas i zasada reagują dając wodę.", "KOH to roztwór żrący."], correct: 1, exp: "Fe(OH)₂ to osad, a więc NIE jest zasadą (zasady muszą być rozpuszczalne)." }
+    ];
+
+    // --- LOGIKA APLIKACJI ---
+
+    let currentTestQuestions = [];
+    let currentQuestionIndex = 0;
+    let testScore = 0;
+    let mistakes = [];
+
+    function showSection(id) {
+        document.querySelectorAll('main section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+        const navBtns = document.querySelectorAll('nav button');
+        for (let btn of navBtns) {
+            if (btn.getAttribute('onclick') === `showSection('${id}')`) {
+                btn.classList.add('active');
+            }
+        }
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const currentTheme = body.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+            body.removeAttribute('data-theme');
+        } else {
+            body.setAttribute('data-theme', 'dark');
+        }
+    }
+
+    // Teoria
+    function filterTheory() {
+        const input = document.getElementById('theorySearch').value.toLowerCase();
+        const blocks = document.querySelectorAll('.theory-block');
+        blocks.forEach(block => {
+            const text = block.innerText.toLowerCase();
+            block.style.display = text.includes(input) ? 'block' : 'none';
+        });
+    }
+
+    // Fiszki
+    let currentFlashcardIndex = 0;
+    function loadFlashcards() {
+        currentFlashcardIndex = Math.floor(Math.random() * flashcardsData.length);
+        renderFlashcard();
+    }
+    function nextFlashcard() {
+        document.getElementById('flashcard').classList.remove('is-flipped');
+        setTimeout(() => {
+            currentFlashcardIndex = Math.floor(Math.random() * flashcardsData.length);
+            renderFlashcard();
+        }, 300);
+    }
+    function renderFlashcard() {
+        const fc = flashcardsData[currentFlashcardIndex];
+        document.getElementById('fc-front').innerHTML = fc.q;
+        document.getElementById('fc-back').innerHTML = fc.a;
+        document.getElementById('fc-counter').innerText = currentFlashcardIndex + 1;
+    }
+
+    // Test
+    function startTest(mode) {
+        mistakes = [];
+        let pool = [];
+        
+        if (mode === 'all') pool = [...testQuestions];
+        else if (mode === 'tlenki') pool = testQuestions.filter(q => q.category === 'Tlenki');
+        else if (mode === 'wodorki') pool = testQuestions.filter(q => q.category === 'Wodorki');
+        else if (mode === 'wodorotlenki') pool = testQuestions.filter(q => q.category === 'Wodorotlenki');
+        else if (mode === 'random20') {
+            const shuffled = [...testQuestions].sort(() => 0.5 - Math.random());
+            pool = shuffled.slice(0, 20);
+        } else if (mode === 'mistakes') {
+            pool = [...mistakesToRepeat];
+            if (pool.length === 0) { alert("Brak błędów do poprawy!"); return; }
+        }
+
+        currentTestQuestions = pool.sort(() => 0.5 - Math.random()); // tasowanie
+        currentQuestionIndex = 0;
+        testScore = 0;
+        
+        document.getElementById('test-setup').style.display = 'none';
+        document.getElementById('test-results').style.display = 'none';
+        document.getElementById('test-active').style.display = 'block';
+        
+        updateTestUI();
+    }
+
+    let mistakesToRepeat = [];
+
+    function updateTestUI() {
+        if (currentQuestionIndex >= currentTestQuestions.length) {
+            endTest();
+            return;
+        }
+
+        const q = currentTestQuestions[currentQuestionIndex];
+        document.getElementById('test-category').innerText = q.category;
+        document.getElementById('test-score').innerText = `Punkty: ${testScore}`;
+        document.getElementById('test-counter').innerText = `Pytanie ${currentQuestionIndex + 1} / ${currentTestQuestions.length}`;
+        
+        const prog = ((currentQuestionIndex) / currentTestQuestions.length) * 100;
+        document.getElementById('test-progress').style.width = prog + '%';
+
+        document.getElementById('question-text').innerText = q.question;
+        const ansContainer = document.getElementById('answers-container');
+        ansContainer.innerHTML = '';
+        
+        q.answers.forEach((ans, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerHTML = ans;
+            btn.onclick = () => selectAnswer(index, btn);
+            ansContainer.appendChild(btn);
+        });
+
+        document.getElementById('test-feedback').style.display = 'none';
+        document.getElementById('btn-next-question').style.display = 'none';
+    }
+
+    function selectAnswer(selectedIndex, btnElement) {
+        const q = currentTestQuestions[currentQuestionIndex];
+        const isCorrect = selectedIndex === q.correct;
+        const allBtns = document.querySelectorAll('.answer-btn');
+        
+        allBtns.forEach(btn => btn.disabled = true);
+
+        if (isCorrect) {
+            btnElement.classList.add('correct');
+            testScore++;
+            document.getElementById('feedback-status').innerText = "✅ Poprawna odpowiedź!";
+            document.getElementById('feedback-status').style.color = "var(--success-color)";
+        } else {
+            btnElement.classList.add('wrong');
+            allBtns[q.correct].classList.add('correct');
+            document.getElementById('feedback-status').innerText = "❌ Niestety, błędna odpowiedź.";
+            document.getElementById('feedback-status').style.color = "var(--error-color)";
+            
+            if (!mistakesToRepeat.includes(q)) {
+                mistakesToRepeat.push(q);
+            }
+            mistakes.push(q);
+        }
+
+        document.getElementById('feedback-explanation').innerText = q.exp;
+        document.getElementById('test-feedback').style.display = 'block';
+        document.getElementById('btn-next-question').style.display = 'block';
+        document.getElementById('test-score').innerText = `Punkty: ${testScore}`;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        updateTestUI();
+    }
+
+    function endTest() {
+        document.getElementById('test-active').style.display = 'none';
+        document.getElementById('test-results').style.display = 'block';
+        
+        const total = currentTestQuestions.length;
+        const perc = Math.round((testScore / total) * 100);
+        
+        document.getElementById('result-score').innerText = `${testScore} / ${total}`;
+        document.getElementById('result-percent').innerText = `${perc}%`;
+        
+        let desc = "";
+        if (perc >= 90) desc = "Rewelacja! Masz chemię w małym palcu! 🧪";
+        else if (perc >= 75) desc = "Bardzo dobrze! Solidna wiedza z działu.";
+        else if (perc >= 50) desc = "Nieźle, ale warto jeszcze zajrzeć do notatek.";
+        else desc = "Trzeba poćwiczyć. Zacznij od fiszek i teorii!";
+        document.getElementById('result-desc').innerText = desc;
+
+        const ul = document.getElementById('ul-mistakes');
+        ul.innerHTML = '';
+        if (mistakes.length > 0) {
+            document.getElementById('mistakes-list').style.display = 'block';
+            mistakes.forEach(m => {
+                let li = document.createElement('li');
+                li.style.marginBottom = '0.5rem';
+                li.innerHTML = `<strong>${m.question}</strong><br>Poprawna odpowiedź: <em>${m.answers[m.correct]}</em>`;
+                ul.appendChild(li);
+            });
+            document.getElementById('btn-mistakes').style.display = 'inline-block';
+        } else {
+            document.getElementById('mistakes-list').style.display = 'none';
+        }
+    }
+
+    // Zadania
+    function renderTasks() {
+        const container = document.getElementById('tasks-container');
+        tasksData.forEach((task, index) => {
+            const div = document.createElement('div');
+            div.className = 'task card';
+            div.innerHTML = `
+                <h4>Zadanie ${index + 1}</h4>
+                <p>${task.q}</p>
+                <button class="btn btn-outline" style="font-size:0.8rem;" onclick="document.getElementById('sol-${index}').style.display='block'; this.style.display='none';">Pokaż rozwiązanie</button>
+                <div class="solution" id="sol-${index}">
+                    <strong>Rozwiązanie:</strong> ${task.a}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Inicjalizacja
+    window.onload = () => {
+        renderTasks();
+        loadFlashcards();
+        
+        // System preferences for dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.setAttribute('data-theme', 'dark');
+        }
+    };
+</script>
+
+</body>
+</html>

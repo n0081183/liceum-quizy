@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zbiory i Przedziały – Quiz Matematyczny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface2: #f1f3f5;
+    --border: #dee2e6;
+    --text: #212529;
+    --text2: #6c757d;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --yellow: #d97706;
+    --yellow-light: #fef3c7;
+    --radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --transition: 0.2s ease;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --accent: #3b82f6;
+    --accent-light: #1e3a5f;
+    --green: #22c55e;
+    --green-light: #14532d;
+    --red: #ef4444;
+    --red-light: #7f1d1d;
+    --yellow: #f59e0b;
+    --yellow-light: #78350f;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background var(--transition), color var(--transition);
+  }
+  .app {
+    width: 100%;
+    max-width: 720px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+  }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+  }
+  .btn-icon:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* ─── START SCREEN ─── */
+  .start-hero {
+    text-align: center;
+    padding: 12px 0 24px;
+  }
+  .start-hero .hero-icon {
+    font-size: 3.5rem;
+    margin-bottom: 16px;
+  }
+  .start-hero h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .start-hero p {
+    color: var(--text2);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .mode-card {
+    padding: 24px 20px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: center;
+    background: var(--surface2);
+  }
+  .mode-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .mode-card .mode-icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+  }
+  .mode-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .mode-card p { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+  .mode-card.selected { border-color: var(--accent); background: var(--accent-light); }
+  .category-section { margin-top: 8px; }
+  .category-section h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .category-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .category-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all var(--transition);
+    user-select: none;
+  }
+  .category-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .category-chip.selected { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all var(--transition);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(37,99,235,0.3); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-hint {
+    background: var(--yellow-light);
+    color: var(--yellow);
+    border: 1.5px solid var(--yellow);
+    font-size: 0.85rem;
+    padding: 8px 16px;
+  }
+  .btn-hint:hover { opacity: 0.85; }
+  .btn-hint:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ─── QUIZ SCREEN ─── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  .quiz-meta { display: flex; flex-direction: column; gap: 2px; }
+  .quiz-meta .question-num { font-size: 0.82rem; color: var(--text2); }
+  .quiz-meta .category-tag {
+    font-size: 0.78rem;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    font-weight: 600;
+  }
+  .quiz-stats { display: flex; align-items: center; gap: 12px; }
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--yellow-light);
+    color: var(--yellow);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .timer-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+  }
+  .timer-badge.warning { color: var(--red); border-color: var(--red); background: var(--red-light); }
+  .progress-bar-wrap {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    min-height: 60px;
+    animation: slideIn 0.25s ease;
+  }
+  .answers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .answer-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    text-align: left;
+    transition: all var(--transition);
+    animation: slideIn 0.25s ease both;
+  }
+  .answer-btn:nth-child(1) { animation-delay: 0.05s; }
+  .answer-btn:nth-child(2) { animation-delay: 0.1s; }
+  .answer-btn:nth-child(3) { animation-delay: 0.15s; }
+  .answer-btn:nth-child(4) { animation-delay: 0.2s; }
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateX(4px);
+  }
+  .answer-btn:disabled { cursor: not-allowed; }
+  .answer-btn .answer-letter {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    transition: all var(--transition);
+  }
+  .answer-btn.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .answer-btn.correct .answer-letter { background: var(--green); color: white; }
+  .answer-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-light);
+    color: var(--red);
+  }
+  .answer-btn.wrong .answer-letter { background: var(--red); color: white; }
+  .answer-btn.eliminated { opacity: 0.35; }
+  .explanation-box {
+    padding: 16px 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--green);
+    background: var(--green-light);
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    margin-bottom: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  .explanation-box.wrong-explain { border-color: var(--red); background: var(--red-light); }
+  .explanation-box strong { display: block; margin-bottom: 6px; font-size: 0.95rem; }
+  .quiz-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .quiz-actions .btn { flex: 1; min-width: 120px; }
+
+  /* ─── RESULTS SCREEN ─── */
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .score-ring {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .score-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-ring .score-pct {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .score-ring .score-label { font-size: 0.75rem; color: var(--text2); }
+  .score-grade {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .score-grade .grade-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+  .score-grade p { color: var(--text2); font-size: 0.9rem; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-cell {
+    text-align: center;
+    padding: 16px 8px;
+    background: var(--surface2);
+    border-radius: 12px;
+  }
+  .stat-cell .stat-val { font-size: 1.5rem; font-weight: 800; }
+  .stat-cell .stat-name { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+  .results-divider {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text2);
+    margin: 20px 0 12px;
+  }
+  .wrong-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .wrong-item {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 0.88rem;
+  }
+  .wrong-item .wi-q { font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
+  .wrong-item .wi-correct { color: var(--green); font-size: 0.83rem; margin-bottom: 4px; }
+  .wrong-item .wi-explain { color: var(--text2); font-size: 0.82rem; line-height: 1.55; }
+  .results-actions { display: flex; flex-direction: column; gap: 10px; }
+  .weak-areas-alert {
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--yellow-light);
+    border: 1.5px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .weak-areas-alert strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+
+  /* ─── CATEGORY PROGRESS ─── */
+  .cat-progress { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+  .cat-row { display: flex; flex-direction: column; gap: 4px; }
+  .cat-row-label { display: flex; justify-content: space-between; font-size: 0.8rem; }
+  .cat-row-label span:last-child { color: var(--text2); }
+  .cat-bar { height: 5px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.5s ease; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 500px) {
+    .mode-cards { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 20px 16px; }
+    .start-hero h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">∑</div>
+      <span>Zbiory i Przedziały</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="themeToggle" title="Zmień motyw">
+        <i data-lucide="sun" size="16"></i>
+      </button>
+      <button class="btn-icon" id="homeBtn" title="Strona główna" style="display:none">
+        <i data-lucide="home" size="16"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="screen active">
+    <div class="card">
+      <div class="start-hero">
+        <div class="hero-icon">📐</div>
+        <h1>Matematyka – Klasa 1 LO</h1>
+        <p>60 pytań z działu <strong>Zbiory i Przedziały</strong>. Naucz się teorii w trybie nauki lub sprawdź wiedzę testem.</p>
+      </div>
+      <div class="mode-cards">
+        <div class="mode-card" id="modeLearn" onclick="selectMode('learn')">
+          <div class="mode-icon">🎓</div>
+          <h3>Tryb Nauki</h3>
+          <p>Natychmiastowy feedback, wyjaśnienia, podpowiedzi i system powtórek</p>
+        </div>
+        <div class="mode-card" id="modeTest" onclick="selectMode('test')">
+          <div class="mode-icon">📝</div>
+          <h3>Tryb Testu</h3>
+          <p>20 losowych pytań, bez podpowiedzi – sprawdź swoją wiedzę!</p>
+        </div>
+      </div>
+      <div class="category-section" id="categorySection">
+        <h4>Filtruj kategorie (opcjonalnie)</h4>
+        <div class="category-grid" id="categoryGrid"></div>
+      </div>
+      <button class="btn btn-primary" id="startBtn" onclick="startQuiz()">
+        <i data-lucide="play" size="16"></i>
+        Rozpocznij
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <div class="card">
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <span class="question-num" id="questionNum">Pytanie 1 / 20</span>
+          <span class="category-tag" id="categoryTag">Kategoria</span>
+        </div>
+        <div class="quiz-stats">
+          <div class="streak-badge" id="streakBadge" style="display:none">
+            🔥 <span id="streakCount">0</span>
+          </div>
+          <div class="timer-badge" id="timerBadge" style="display:none">
+            <i data-lucide="clock" size="14"></i>
+            <span id="timerDisplay">20:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="question-text" id="questionText"></div>
+      <div class="answers-grid" id="answersGrid"></div>
+      <div id="explanationBox" style="display:none"></div>
+      <div class="quiz-actions" id="quizActions">
+        <button class="btn btn-hint" id="hintBtn" onclick="useHint()">
+          <i data-lucide="lightbulb" size="14"></i> Wskazówka
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">
+          Następne <i data-lucide="chevron-right" size="16"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Category progress (learn mode) -->
+    <div class="card" id="catProgressCard" style="display:none">
+      <div style="font-size:0.85rem; font-weight:700; margin-bottom:12px; color:var(--text2)">POSTĘP PO KATEGORIACH</div>
+      <div class="cat-progress" id="catProgressList"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen" class="screen">
+    <div class="card">
+      <div style="text-align:center; font-size:1.3rem; font-weight:800; margin-bottom:20px">Wyniki testu</div>
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="var(--accent)" stroke-width="12"
+              stroke-linecap="round" id="scoreCircle" stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-pct" id="scorePct">0%</div>
+            <div class="score-label">wynik</div>
+          </div>
+        </div>
+      </div>
+      <div class="score-grade">
+        <div class="grade-badge" id="gradeBadge">–</div>
+        <p id="gradeMsg"></p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="stat-val" style="color:var(--green)" id="statCorrect">0</div>
+          <div class="stat-name">Poprawne</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" style="color:var(--red)" id="statWrong">0</div>
+          <div class="stat-name">Błędne</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" id="statTime">–</div>
+          <div class="stat-name">Czas</div>
+        </div>
+      </div>
+      <div id="weakAreasAlert" style="display:none"></div>
+      <div class="results-divider" id="wrongListTitle" style="display:none">❌ Błędne odpowiedzi</div>
+      <div class="wrong-list" id="wrongList"></div>
+      <div class="results-actions">
+        <button class="btn btn-primary" id="practiceWeakBtn" style="display:none" onclick="practiceWeak()">
+          <i data-lucide="target" size="16"></i> Ćwicz słabe obszary
+        </button>
+        <button class="btn btn-secondary" onclick="showStart()">
+          <i data-lucide="rotate-ccw" size="16"></i> Wróć do menu
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  BAZA PYTAŃ – 60 PYTAŃ
+// ═══════════════════════════════════════════════════════
+const QUESTIONS = [
+  // ── 1. POJĘCIE ZBIORU I ELEMENTÓW ──
+  {id:1,category:"Pojęcie zbioru",question:"Które z oznaczeń oznacza, że element a NIE należy do zbioru A?",answers:["a ∈ A","a ∉ A","a ⊆ A","A ∋ a"],correct:1,explanation:"Symbol ∉ (nie należy do) oznacza, że element nie jest członkiem zbioru. Symbol ∈ oznacza przynależność, a ⊆ to relacja podzbioru między zbiorami.",difficulty:"easy"},
+  {id:2,category:"Pojęcie zbioru",question:"Zbiór A = {1, 2, 3, 4}. Które stwierdzenie jest PRAWDZIWE?",answers:["5 ∈ A","3 ∉ A","2 ∈ A","0 ∈ A"],correct:2,explanation:"Element 2 należy do zbioru A, ponieważ jest wymieniony wśród jego elementów. Elementy 0 i 5 nie należą do A, a 3 ∈ A (nie ∉).",difficulty:"easy"},
+  {id:3,category:"Pojęcie zbioru",question:"Zapis A ⊆ B oznacza, że:",answers:["A jest elementem B","każdy element A jest też elementem B","A i B mają ten sam zapis","B jest pusty"],correct:1,explanation:"Relacja A ⊆ B (A jest podzbiorem B) oznacza, że każdy element należący do A należy też do B. Nie wymagamy, żeby B był taki sam jak A.",difficulty:"easy"},
+  {id:4,category:"Pojęcie zbioru",question:"Ile elementów ma zbiór A = {a, b, a, c, b}?",answers:["5","4","3","2"],correct:2,explanation:"W zbiorze każdy element liczymy tylko raz. Po usunięciu powtórzeń dostajemy {a, b, c} – trzy elementy. W zbiorze nie ma kolejności ani powtórzeń.",difficulty:"medium"},
+  {id:5,category:"Pojęcie zbioru",question:"Które z poniższych jest poprawnym zapisem zbioru liter słowa 'MAMA'?",answers:["{M,A,M,A}","{M,A}","{M,M,A,A}","∅"],correct:1,explanation:"W zbiorze liczymy unikalne elementy. Słowo 'MAMA' zawiera litery M i A (każda po 2 razy), ale zbiór to {M, A} – dwa elementy.",difficulty:"medium"},
+
+  // ── 2. ZBIÓR PUSTY, SKOŃCZONY, NIESKOŃCZONY ──
+  {id:6,category:"Zbiór pusty i typy",question:"Symbol zbioru pustego to:",answers:["{}","∅","0","φ"],correct:1,explanation:"Zbiór pusty oznaczamy ∅ lub {}. Oba zapisy są poprawne, choć ∅ jest symbolem matematycznym. Zero (0) to liczba, nie zbiór.",difficulty:"easy"},
+  {id:7,category:"Zbiór pusty i typy",question:"Zbiór {x ∈ ℕ : x < 0} jest równy:",answers:["ℕ","{0}","∅","{-1,-2,...}"],correct:2,explanation:"Liczby naturalne są nieujemne (≥ 0), więc nie ma liczby naturalnej mniejszej niż 0. Zbiór ten jest pusty.",difficulty:"medium"},
+  {id:8,category:"Zbiór pusty i typy",question:"Który ze zbiorów jest nieskończony?",answers:["{1,2,3,...,100}","{x ∈ ℤ : -5 ≤ x ≤ 5}","ℕ","{parzyste ≤ 20}"],correct:2,explanation:"ℕ (liczby naturalne) to zbiór nieskończony: {0,1,2,3,...}. Pozostałe zbiory mają skończoną liczbę elementów.",difficulty:"easy"},
+  {id:9,category:"Zbiór pusty i typy",question:"Zbiór pusty ∅ jest podzbiorem:",answers:["Tylko zbioru ∅","Tylko zbiorów nieskończonych","Każdego zbioru","Żadnego zbioru"],correct:2,explanation:"Zgodnie z definicją podzbioru, ∅ ⊆ A dla każdego zbioru A. Zbiór pusty nie zawiera żadnego elementu, który nie należałby do A.",difficulty:"medium"},
+  {id:10,category:"Zbiór pusty i typy",question:"Ile podzbiorów ma zbiór {a, b}?",answers:["2","3","4","6"],correct:2,explanation:"Zbiór n-elementowy ma 2ⁿ podzbiorów. Dla {a,b}: 2² = 4 podzbiory: ∅, {a}, {b}, {a,b}.",difficulty:"medium"},
+
+  // ── 3. DIAGRAMY VENNA ──
+  {id:11,category:"Diagramy Venna",question:"Na diagramie Venna A = {1,2,3} i B = {2,3,4}. Część wspólna kół zawiera:",answers:["{1,2,3,4}","{2,3}","{1,4}","{1,2,3}"],correct:1,explanation:"Część wspólna (przecięcie) na diagramie Venna to elementy należące do obu kół jednocześnie. Tu 2 i 3 należą zarówno do A, jak i do B.",difficulty:"easy"},
+  {id:12,category:"Diagramy Venna",question:"Na diagramie Venna A ∩ B = ∅ oznacza, że koła:",answers:["Są identyczne","Zachodzą na siebie","Są rozłączne","Jedno zawiera drugie"],correct:2,explanation:"Jeśli A ∩ B = ∅, zbiory są rozłączne (nie mają wspólnych elementów). Na diagramie Venna ich koła nie zachodzą na siebie.",difficulty:"easy"},
+  {id:13,category:"Diagramy Venna",question:"Obszar zaznaczony tylko wewnątrz koła A (poza B) na diagramie Venna odpowiada operacji:",answers:["A ∩ B","A ∪ B","A \\ B","B \\ A"],correct:2,explanation:"Różnica zbiorów A \\ B to elementy należące do A, ale nie do B. Na diagramie to lewa część koła A, która nie zachodzi na B.",difficulty:"medium"},
+  {id:14,category:"Diagramy Venna",question:"Jeśli A ⊆ B, jak wygląda ich diagram Venna?",answers:["Dwa rozłączne koła","Koło A wewnątrz koła B","Koła równej wielkości","Koła zachodzące częściowo"],correct:1,explanation:"Gdy A ⊆ B (A jest podzbiorem B), każdy element A należy też do B. Na diagramie Venna koło A jest całkowicie wewnątrz koła B.",difficulty:"medium"},
+  {id:15,category:"Diagramy Venna",question:"A = {1,2,3,4,5}, B = {3,4,5,6,7}. Który element jest TYLKO w zbiorze B?",answers:["3","5","6","4"],correct:2,explanation:"Element 6 należy do B = {3,4,5,6,7}, ale nie należy do A = {1,2,3,4,5}. Elementy 3,4,5 są wspólne dla obu zbiorów.",difficulty:"medium"},
+
+  // ── 4. SUMA ZBIORÓW ──
+  {id:16,category:"Suma zbiorów",question:"A = {1,2,3}, B = {3,4,5}. Czym jest A ∪ B?",answers:["{3}","{1,2,3,4,5}","{1,2}","{4,5}"],correct:1,explanation:"Suma (unia) A ∪ B zawiera wszystkie elementy należące do A lub do B (lub do obu). Elementy nie dublują się w zapisie.",difficulty:"easy"},
+  {id:17,category:"Suma zbiorów",question:"Która własność sumy zbiorów jest FAŁSZYWA?",answers:["A ∪ B = B ∪ A","A ∪ ∅ = A","A ∪ A = A","A ∪ B = A ∩ B"],correct:3,explanation:"A ∪ B = A ∩ B tylko gdy A = B, a ogólnie jest fałszywe. Pozostałe: przemienność (A∪B=B∪A), własność zbioru pustego i idempotentność są prawdziwe.",difficulty:"medium"},
+  {id:18,category:"Suma zbiorów",question:"A = {a,b,c}, B = {b,c,d,e}. Ile elementów ma A ∪ B?",answers:["7","5","3","2"],correct:1,explanation:"A ∪ B = {a,b,c,d,e} – 5 elementów. Liczymy |A| + |B| - |A∩B| = 3 + 4 - 2 = 5. Elementy b i c są wspólne i liczymy je raz.",difficulty:"medium"},
+  {id:19,category:"Suma zbiorów",question:"Dla każdego zbioru A zachodzi: A ∪ A =",answers:["∅","2A","A","Nieznane"],correct:2,explanation:"Idempotentność sumy: A ∪ A = A. Unia zbioru ze sobą daje ten sam zbiór – każdy element A jest już w A.",difficulty:"easy"},
+  {id:20,category:"Suma zbiorów",question:"A = {x ∈ ℤ : x > 0}, B = {x ∈ ℤ : x < 0}. Czym jest A ∪ B?",answers:["ℤ","ℤ \\ {0}","{0}","∅"],correct:1,explanation:"A zawiera dodatnie liczby całkowite, B – ujemne. Ich suma to wszystkie liczby całkowite z wyjątkiem zera: ℤ \\ {0}.",difficulty:"hard"},
+
+  // ── 5. ILOCZYN ZBIORÓW ──
+  {id:21,category:"Iloczyn zbiorów",question:"A = {1,2,3,4}, B = {2,4,6}. Czym jest A ∩ B?",answers:["{1,2,3,4,6}","{2,4}","{1,3,6}","∅"],correct:1,explanation:"Iloczyn (część wspólna) A ∩ B zawiera tylko elementy należące jednocześnie do A i do B. Tu są to 2 i 4.",difficulty:"easy"},
+  {id:22,category:"Iloczyn zbiorów",question:"Jeśli A ∩ B = ∅, to zbiory A i B są:",answers:["Identyczne","Rozłączne","Jeden jest podzbiorem drugiego","Oba puste"],correct:1,explanation:"Dwa zbiory są rozłączne, gdy nie mają żadnego wspólnego elementu – czyli gdy A ∩ B = ∅. Nie muszą być puste.",difficulty:"easy"},
+  {id:23,category:"Iloczyn zbiorów",question:"Które z poniższych jest zawsze PRAWDZIWE?",answers:["A ∩ B = A ∪ B","A ∩ B ⊆ A","A ⊆ A ∩ B","A ∩ ∅ = A"],correct:1,explanation:"A ∩ B ⊆ A zawsze zachodzi – każdy element wspólny dla A i B musi należeć do A. Pozostałe twierdzenia są fałszywe.",difficulty:"medium"},
+  {id:24,category:"Iloczyn zbiorów",question:"A = {parzyste ≤ 10}, B = {wielokrotności 3 ≤ 10}. Czym jest A ∩ B?",answers:["{6}","{2,4,6,8,10}","{3,6,9}","{6,12}"],correct:0,explanation:"A = {2,4,6,8,10}, B = {3,6,9}. Część wspólna to {6} – jedyna liczba ≤ 10 będąca zarazem parzysta i wielokrotnością 3.",difficulty:"medium"},
+  {id:25,category:"Iloczyn zbiorów",question:"Ile elementów ma A ∩ B, jeśli A ma 5 elementów, B ma 4 elementy i |A ∪ B| = 8?",answers:["9","8","1","3"],correct:2,explanation:"Wzór: |A ∪ B| = |A| + |B| - |A ∩ B|, więc |A ∩ B| = 5 + 4 - 8 = 1. Jeden element należy do obu zbiorów.",difficulty:"hard"},
+
+  // ── 6. RÓŻNICA ZBIORÓW ──
+  {id:26,category:"Różnica zbiorów",question:"A = {1,2,3,4,5}, B = {3,4,5,6}. Czym jest A \\ B?",answers:["{1,2}","{3,4,5}","{1,2,6}","{6}"],correct:0,explanation:"Różnica A \\ B to elementy należące do A, które nie należą do B. Z A usuwamy 3,4,5 (bo są w B), zostaje {1,2}.",difficulty:"easy"},
+  {id:27,category:"Różnica zbiorów",question:"Które twierdzenie o różnicy zbiorów jest ZAWSZE PRAWDZIWE?",answers:["A \\ B = B \\ A","A \\ B ⊆ A","A \\ ∅ = ∅","A \\ A = A"],correct:1,explanation:"A \\ B ⊆ A zawsze – różnica zawiera tylko elementy z A. Różnica nie jest przemienna (A\\B ≠ B\\A). A\\∅=A (nie ∅), A\\A=∅.",difficulty:"medium"},
+  {id:28,category:"Różnica zbiorów",question:"A = {1,2,3}, B = {1,2,3,4,5}. Czym jest A \\ B?",answers:["{4,5}","∅","{1,2,3}","{4,5,6}"],correct:1,explanation:"A \\ B = ∅, bo wszystkie elementy A (1,2,3) należą też do B. Nie ma żadnego elementu A, który nie należałby do B.",difficulty:"medium"},
+  {id:29,category:"Różnica zbiorów",question:"Czym jest A \\ ∅ dla dowolnego zbioru A?",answers:["∅","A","Nie jest określone","Zależy od A"],correct:1,explanation:"A \\ ∅ = A, bo usuwamy z A elementy, które należą do ∅. Ponieważ ∅ jest pusty, nic nie usuwamy i dostajemy A.",difficulty:"easy"},
+  {id:30,category:"Różnica zbiorów",question:"A = {1,2,3,4}, B = {2,3}. Czym jest B \\ A?",answers:["{1,4}","∅","{2,3}","{1,2,3,4}"],correct:1,explanation:"B \\ A usuwamy z B elementy należące do A. B = {2,3}, oba elementy są w A = {1,2,3,4}, więc B \\ A = ∅.",difficulty:"medium"},
+
+  // ── 7. DOPEŁNIENIE ZBIORU ──
+  {id:31,category:"Dopełnienie zbioru",question:"Dopełnienie zbioru A względem zbioru U to:",answers:["A ∪ U","U \\ A","A ∩ U","A \\ U"],correct:1,explanation:"Dopełnienie A względem U (oznaczane A' lub Aᶜ lub Ā) to U \\ A – wszystkie elementy przestrzeni U, które nie należą do A.",difficulty:"easy"},
+  {id:32,category:"Dopełnienie zbioru",question:"U = {1,2,3,4,5,6}, A = {1,3,5}. Czym jest Ā (dopełnienie A w U)?",answers:["{2,4,6}","{1,3,5}","{1,2,3,4,5,6}","∅"],correct:0,explanation:"Dopełnienie A to elementy U, które nie należą do A. U \\ A = {2,4,6} – liczby parzyste w zbiorze U.",difficulty:"easy"},
+  {id:33,category:"Dopełnienie zbioru",question:"Prawo De Morgana mówi, że dopełnienie A ∪ B to:",answers:["Ā ∪ B̄","Ā ∩ B̄","A ∩ B","Ā ∪ B"],correct:1,explanation:"Pierwsze prawo De Morgana: (A ∪ B)' = A' ∩ B'. Dopełnienie sumy to iloczyn dopełnień. Analogicznie (A ∩ B)' = A' ∪ B'.",difficulty:"hard"},
+  {id:34,category:"Dopełnienie zbioru",question:"Dla dowolnego zbioru A i jego dopełnienia Ā (względem U): A ∪ Ā =",answers:["∅","A","U","Nie jest określone"],correct:2,explanation:"A ∪ Ā = U – suma zbioru z jego dopełnieniem daje całą przestrzeń U. Każdy element U należy albo do A, albo do Ā.",difficulty:"easy"},
+  {id:35,category:"Dopełnienie zbioru",question:"Jeśli A ⊆ B, to co możemy powiedzieć o ich dopełnieniach?",answers:["Ā ⊆ B̄","B̄ ⊆ Ā","Ā = B̄","Ā ∩ B̄ = ∅"],correct:1,explanation:"Jeśli A ⊆ B, to każdy element spoza B jest też spoza A, czyli B̄ ⊆ Ā. Relacja inkluzji odwraca się przy przejściu do dopełnień.",difficulty:"hard"},
+
+  // ── 8. ZBIORY LICZBOWE ──
+  {id:36,category:"Zbiory liczbowe",question:"Która hierarchia zbiorów liczbowych jest POPRAWNA?",answers:["ℝ ⊆ ℚ ⊆ ℤ ⊆ ℕ","ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ","ℤ ⊆ ℕ ⊆ ℚ ⊆ ℝ","ℚ ⊆ ℤ ⊆ ℕ ⊆ ℝ"],correct:1,explanation:"Prawidłowa hierarchia: ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ. Liczby naturalne ⊂ całkowite ⊂ wymierne ⊂ rzeczywiste.",difficulty:"easy"},
+  {id:37,category:"Zbiory liczbowe",question:"Czy liczba √2 należy do ℚ (liczb wymiernych)?",answers:["Tak, bo da się zapisać jako ułamek","Nie, bo jest niewymierna","Tak, bo jest dodatnia","Nie, bo jest za duża"],correct:1,explanation:"√2 jest liczbą niewymierną – nie można jej zapisać jako p/q (gdzie p, q ∈ ℤ, q ≠ 0). Należy do ℝ \\ ℚ.",difficulty:"medium"},
+  {id:38,category:"Zbiory liczbowe",question:"Do których zbiorów liczbowych należy liczba -7?",answers:["Tylko ℤ","ℤ i ℚ i ℝ","Tylko ℚ","ℕ, ℤ i ℝ"],correct:1,explanation:"-7 jest liczbą całkowitą (ℤ), wymierną (ℚ, bo -7/1) i rzeczywistą (ℝ). Nie należy do ℕ – liczby naturalne są nieujemne.",difficulty:"medium"},
+  {id:39,category:"Zbiory liczbowe",question:"Zbiór ℕ (liczb naturalnych) w Polsce typowo zawiera:",answers:["..., -2, -1, 0, 1, 2, ...","0, 1, 2, 3, ...","1, 2, 3, ...","Tylko liczby parzyste"],correct:1,explanation:"W polskich podręcznikach ℕ = {0, 1, 2, 3, ...} – liczby nieujemne całkowite. Niektóre tradycje nie include 0, ale standard polski to uwzględnia.",difficulty:"easy"},
+  {id:40,category:"Zbiory liczbowe",question:"Liczba 0.333... (= 1/3) należy do:",answers:["ℝ \\ ℚ","ℤ","ℚ i ℝ","Tylko ℝ"],correct:2,explanation:"1/3 jest liczbą wymierną (da się zapisać jako iloraz całkowitych). Należy do ℚ, a zatem też do ℝ. Nie jest to liczba niewymierna.",difficulty:"medium"},
+
+  // ── 9. OŚ LICZBOWA I ZAZNACZANIE ZBIORÓW ──
+  {id:41,category:"Oś liczbowa",question:"Jak na osi liczbowej zaznaczamy, że punkt x=3 NALEŻY do przedziału?",answers:["Pustym kółkiem","Strzałką","Wypełnionym punktem","Krzyżykiem"],correct:2,explanation:"Wypełniony (czarny) punkt oznacza, że dana wartość jest zawarta w przedziale (domknięty koniec). Pusty okrąg oznacza koniec otwarty (wartość nie należy do przedziału).",difficulty:"easy"},
+  {id:42,category:"Oś liczbowa",question:"Na osi liczbowej pusty okrąg przy x = 5 oznacza, że x = 5:",answers:["Należy do przedziału","Nie należy do przedziału","Jest nieokreślone","Jest punktem granicznym"],correct:1,explanation:"Pusty okrąg (otwarte koło) przy wartości oznacza, że ta wartość NIE należy do przedziału – to koniec otwarty.",difficulty:"easy"},
+  {id:43,category:"Oś liczbowa",question:"Przedział ⟨2, 5⟩ na osi liczbowej zaznaczamy:",answers:["Dwoma pustymi kółkami przy 2 i 5","Wypełnionym punktem przy 2 i pustym przy 5","Dwoma wypełnionymi punktami przy 2 i 5","Strzałką w lewo od 2"],correct:2,explanation:"⟨2, 5⟩ (lub [2,5]) to przedział zamknięty – obie wartości graniczne należą do przedziału. Oznaczamy oba końce wypełnionymi punktami.",difficulty:"easy"},
+  {id:44,category:"Oś liczbowa",question:"Jak zaznaczyć na osi liczbowej rozwiązanie nierówności x > -3?",answers:["Strzałka w prawo od -3 z wypełnionym punktem","Strzałka w prawo od -3 z pustym kółkiem","Odcinek od -3 do 0","Strzałka w lewo od -3"],correct:1,explanation:"x > -3 oznacza x ∈ (-3, +∞). Na osi: pusty okrąg przy -3 (bo -3 NIE należy) i strzałka w prawo (wszystkie większe wartości).",difficulty:"medium"},
+  {id:45,category:"Oś liczbowa",question:"Które zaznaczenie na osi liczbowej odpowiada zbiorowi {x : -1 ≤ x < 4}?",answers:["Dwa puste kółka przy -1 i 4","Wypełniony punkt przy -1, pusty przy 4","Dwa wypełnione punkty","Pusty punkt przy -1, wypełniony przy 4"],correct:1,explanation:"Przedział ⟨-1, 4) (= [-1, 4)): -1 ≤ x (≤ znaczy należy) → wypełniony; x < 4 (< znaczy nie należy) → pusty okrąg przy 4.",difficulty:"medium"},
+
+  // ── 10. RODZAJE PRZEDZIAŁÓW ──
+  {id:46,category:"Rodzaje przedziałów",question:"Który zapis oznacza przedział OTWARTY od a do b?",answers:["⟨a, b⟩","(a, b)","[a, b]","⟨a, b)"],correct:1,explanation:"Przedział otwarty (a, b) (lub ]a, b[) nie zawiera punktów granicznych a ani b. W Polsce używamy też nawiasów okrągłych (a, b).",difficulty:"easy"},
+  {id:47,category:"Rodzaje przedziałów",question:"Przedział ⟨-3, 7⟩ zawiera ile liczb całkowitych?",answers:["9","11","10","8"],correct:1,explanation:"⟨-3,7⟩ = [-3, 7] zawiera całkowite: -3,-2,-1,0,1,2,3,4,5,6,7 – to 11 liczb całkowitych (od -3 do 7 włącznie).",difficulty:"medium"},
+  {id:48,category:"Rodzaje przedziałów",question:"Które zdanie o przedziale zamkniętym ⟨a, b⟩ jest FAŁSZYWE?",answers:["Zawiera a i b","Jest podzbiorem (a, b)","Zawiera wszystkie x: a ≤ x ≤ b","Jest ograniczony"],correct:1,explanation:"⟨a, b⟩ ⊇ (a, b), nie ⊆. Przedział zamknięty zawiera więcej punktów niż otwarty. Pozostałe stwierdzenia są prawdziwe.",difficulty:"medium"},
+  {id:49,category:"Rodzaje przedziałów",question:"Zapis ⟨3, 7) oznacza przedział:",answers:["Otwarty","Zamknięty","Lewostronnie zamknięty (prawostronnie otwarty)","Prawostronnie zamknięty"],correct:2,explanation:"⟨3, 7) = [3, 7) to przedział półotwarty: zawiera 3 (zamknięty z lewej), nie zawiera 7 (otwarty z prawej). x: 3 ≤ x < 7.",difficulty:"easy"},
+  {id:50,category:"Rodzaje przedziałów",question:"Który przedział NIE zawiera liczby 5?",answers:["⟨5, 10⟩","(5, 10)","⟨4, 5⟩","⟨0, 6⟩"],correct:1,explanation:"(5, 10) = ]5, 10[ to przedział otwarty – nie zawiera krańców, czyli nie zawiera x = 5. Pozostałe przedziały zawierają 5.",difficulty:"medium"},
+
+  // ── 11. PRZEDZIAŁY NIEOGRANICZONE ──
+  {id:51,category:"Przedziały nieograniczone",question:"Zapis (−∞, 3) oznacza:",answers:["Wszystkie liczby ≤ 3","Wszystkie liczby < 3","Tylko liczby ujemne","Wszystkie liczby ≥ -∞"],correct:1,explanation:"(−∞, 3) to przedział nieograniczony z lewej strony: wszystkie liczby rzeczywiste mniejsze od 3. Nie zawiera 3 (otwarty z prawej).",difficulty:"easy"},
+  {id:52,category:"Przedziały nieograniczone",question:"Nierówność x ≥ -2 odpowiada przedziałowi:",answers:["(-2, +∞)","⟨-2, +∞)","(-∞, -2)","⟨-2, +∞⟩"],correct:1,explanation:"x ≥ -2 oznacza x ∈ [-2, +∞) lub ⟨-2, +∞). -2 należy (≥), stąd zamknięty z lewej. +∞ nigdy nie należy, więc piszemy ) lub ).",difficulty:"easy"},
+  {id:53,category:"Przedziały nieograniczone",question:"∞ (nieskończoność) jest:",answers:["Bardzo dużą liczbą","Największą liczbą rzeczywistą","Symbolem, nie liczbą","Elementem ℝ"],correct:2,explanation:"∞ to symbol matematyczny, nie liczba. Nie należy do ℝ. Przedziały nieograniczone jak (-∞, a) oznaczają, że nie ma dolnego ograniczenia.",difficulty:"medium"},
+  {id:54,category:"Przedziały nieograniczone",question:"Który zapis jest RÓWNOWAŻNY ℝ (zbiór wszystkich liczb rzeczywistych)?",answers:["⟨-∞, +∞⟩","(0, +∞)","(-∞, +∞)","⟨0, +∞)"],correct:2,explanation:"(-∞, +∞) oznacza zbiór wszystkich liczb rzeczywistych, co odpowiada ℝ. Nieskończoność jest zawsze otwarta, stąd nawiasy okrągłe.",difficulty:"medium"},
+  {id:55,category:"Przedziały nieograniczone",question:"Przedział (-∞, 0) ∪ (0, +∞) jest równy:",answers:["ℝ","ℝ \\ {0}","(-∞, +∞)","ℚ"],correct:1,explanation:"Suma (-∞,0) i (0,+∞) to wszystkie liczby rzeczywiste z wyjątkiem 0. Żaden z tych przedziałów nie zawiera 0.",difficulty:"medium"},
+
+  // ── 12. DZIAŁANIA NA PRZEDZIAŁACH ──
+  {id:56,category:"Działania na przedziałach",question:"Czym jest ⟨1, 5⟩ ∩ ⟨3, 8⟩?",answers:["⟨1, 8⟩","⟨3, 5⟩","(3, 5)","∅"],correct:1,explanation:"Iloczyn przedziałów to część wspólna. ⟨1,5⟩ ∩ ⟨3,8⟩ = ⟨3,5⟩ – odcinek, gdzie oba przedziały zachodzą na siebie. Oba krańce są zamknięte.",difficulty:"medium"},
+  {id:57,category:"Działania na przedziałach",question:"Czym jest (1, 4) ∩ (4, 7)?",answers:["(1, 7)","(1, 4)","∅","{4}"],correct:2,explanation:"Przedziały (1,4) i (4,7) są rozłączne – kończą i zaczynają się w punkcie 4, ale 4 nie należy do żadnego z nich. Ich iloczyn to ∅.",difficulty:"medium"},
+  {id:58,category:"Działania na przedziałach",question:"Czym jest ⟨-2, 3⟩ ∪ ⟨3, 7⟩?",answers:["(-2, 7)","⟨-2, 7⟩","⟨-2, 3⟩","{3}"],correct:1,explanation:"⟨-2,3⟩ ∪ ⟨3,7⟩ = ⟨-2,7⟩ – oba przedziały mają wspólny punkt 3, więc ich suma jest jednym przedziałem zamkniętym.",difficulty:"medium"},
+  {id:59,category:"Działania na przedziałach",question:"Czym jest ⟨1, 6⟩ \\ ⟨3, 6⟩?",answers:["⟨1, 3⟩","⟨1, 3)","(1, 3)","⟨3, 6⟩"],correct:1,explanation:"⟨1,6⟩ \\ ⟨3,6⟩ = ⟨1, 3). Usuwamy z ⟨1,6⟩ elementy należące do ⟨3,6⟩. Zostają x: 1 ≤ x < 3. Punkt 3 jest w ⟨3,6⟩, więc go usuwamy.",difficulty:"hard"},
+  // ── 13. NIERÓWNOŚCI I PRZEDZIAŁY ──
+  {id:60,category:"Nierówności i przedziały",question:"Rozwiązaniem nierówności -3 < x ≤ 5 jest przedział:",answers:["⟨-3, 5⟩","(-3, 5)","(-3, 5⟩","⟨-3, 5)"],correct:2,explanation:"-3 < x (x > -3, nie ≤ -3) → otwarty z lewej. x ≤ 5 (domknięty przy 5) → zamknięty z prawej. Zapis: (-3, 5⟩ lub (-3, 5].",difficulty:"medium"},
+  {id:61,category:"Nierówności i przedziały",question:"Nierówność 2x - 4 > 6 ma rozwiązanie:",answers:["x > 5","x > 1","x < 5","x ≥ 5"],correct:0,explanation:"2x - 4 > 6 → 2x > 10 → x > 5. Przedział rozwiązań: (5, +∞).",difficulty:"medium"},
+  {id:62,category:"Nierówności i przedziały",question:"Który przedział odpowiada warunkom: x ≥ 0 ORAZ x < 4?",answers:["(-∞, 4)","⟨0, 4⟩","⟨0, 4)","(0, 4)"],correct:2,explanation:"x ≥ 0 (domknięte przy 0) i x < 4 (otwarte przy 4). Iloczyn (obie nierówności muszą być spełnione): ⟨0, 4) = [0, 4).",difficulty:"medium"},
+  {id:63,category:"Nierówności i przedziały",question:"Rozwiązanie nierówności |x| < 3 jako przedział to:",answers:["(-3, 3)","⟨-3, 3⟩","(-∞, -3) ∪ (3, +∞)","(-3, 3⟩"],correct:0,explanation:"|x| < 3 oznacza -3 < x < 3, czyli przedział (-3, 3). Warunek z wartością bezwzględną |x| < a daje -a < x < a.",difficulty:"medium"},
+  {id:64,category:"Nierówności i przedziały",question:"Rozwiązanie nierówności |x| ≥ 2 jako suma przedziałów to:",answers:["⟨-2, 2⟩","(-∞, -2) ∪ (2, +∞)","(-∞, -2⟩ ∪ ⟨2, +∞)","⟨-2, 2)"],correct:2,explanation:"|x| ≥ 2 oznacza x ≤ -2 lub x ≥ 2. Zapisujemy jako (-∞, -2⟩ ∪ ⟨2, +∞). Oba końce są zamknięte (bo ≥ i ≤).",difficulty:"hard"},
+  {id:65,category:"Nierówności i przedziały",question:"Przedział (-1, +∞) odpowiada nierówności:",answers:["x ≥ -1","x > -1","x < -1","x ≤ -1"],correct:1,explanation:"(-1, +∞) to przedział otwarty z lewej – nie zawiera -1. Odpowiada nierówności x > -1 (nie x ≥ -1).",difficulty:"easy"}
+];
+
+// ═══════════════════════════════════════════════════════
+//  STAN APLIKACJI
+// ═══════════════════════════════════════════════════════
+const CATEGORIES = [...new Set(QUESTIONS.map(q => q.category))];
+
+let state = {
+  mode: 'learn',         // 'learn' | 'test'
+  selectedCats: [],      // [] = all
+  queue: [],             // indices into QUESTIONS
+  current: 0,           // index in queue
+  answered: false,
+  hintUsed: false,
+  eliminatedIndex: -1,
+  streak: 0,
+  maxStreak: 0,
+  correct: 0,
+  wrong: 0,
+  wrongItems: [],        // {q, chosen, correct}
+  repeatQueue: [],       // for learn mode spaced repetition
+  catStats: {},          // {cat: {correct, total}}
+  timerInterval: null,
+  timerSeconds: 0,
+  timerEnabled: false,
+  weakCats: [],
+};
+
+function initCatStats() {
+  CATEGORIES.forEach(c => { state.catStats[c] = {correct: 0, total: 0}; });
+}
+
+// ═══════════════════════════════════════════════════════
+//  SETUP / START
+// ═══════════════════════════════════════════════════════
+function buildCategoryGrid() {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = CATEGORIES.map(cat =>
+    `<div class="category-chip" onclick="toggleCat(this,'${cat}')">${cat}</div>`
+  ).join('');
+}
+
+function toggleCat(el, cat) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!state.selectedCats.includes(cat)) state.selectedCats.push(cat);
+  } else {
+    state.selectedCats = state.selectedCats.filter(c => c !== cat);
+  }
+}
+
+function selectMode(mode) {
+  state.mode = mode;
+  document.getElementById('modeLearn').classList.toggle('selected', mode === 'learn');
+  document.getElementById('modeTest').classList.toggle('selected', mode === 'test');
+  document.getElementById('categorySection').style.display = mode === 'learn' ? 'block' : 'none';
+}
+
+function startQuiz() {
+  let pool = QUESTIONS;
+  if (state.selectedCats.length > 0) {
+    pool = pool.filter(q => state.selectedCats.includes(q.category));
+  }
+  if (pool.length === 0) { alert('Brak pytań dla wybranych kategorii!'); return; }
+
+  initCatStats();
+  state.correct = 0; state.wrong = 0; state.wrongItems = [];
+  state.streak = 0; state.maxStreak = 0; state.repeatQueue = [];
+  state.answered = false; state.hintUsed = false; state.eliminatedIndex = -1;
+
+  if (state.mode === 'test') {
+    const shuffled = shuffle([...pool]);
+    state.queue = shuffled.slice(0, Math.min(20, shuffled.length));
+    state.timerEnabled = true;
+    state.timerSeconds = 20 * 60;
+  } else {
+    state.queue = shuffle([...pool]);
+    state.timerEnabled = false;
+  }
+
+  state.current = 0;
+  showScreen('quizScreen');
+  document.getElementById('homeBtn').style.display = 'flex';
+  document.getElementById('catProgressCard').style.display = (state.mode === 'learn') ? 'block' : 'none';
+  document.getElementById('timerBadge').style.display = state.timerEnabled ? 'flex' : 'none';
+  document.getElementById('streakBadge').style.display = state.mode === 'learn' ? 'flex' : 'none';
+
+  if (state.timerEnabled) startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerDisplay();
+    if (state.timerSeconds <= 0) { clearInterval(state.timerInterval); finishQuiz(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSeconds / 60);
+  const s = state.timerSeconds % 60;
+  const el = document.getElementById('timerDisplay');
+  const badge = document.getElementById('timerBadge');
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  badge.classList.toggle('warning', state.timerSeconds < 120);
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDERING
+// ═══════════════════════════════════════════════════════
+function renderQuestion() {
+  const q = state.queue[state.current];
+  state.answered = false; state.hintUsed = false; state.eliminatedIndex = -1;
+
+  // header
+  const total = state.queue.length;
+  document.getElementById('questionNum').textContent = `Pytanie ${state.current + 1} / ${total}`;
+  document.getElementById('categoryTag').textContent = q.category;
+  document.getElementById('progressFill').style.width = `${(state.current / total) * 100}%`;
+
+  // streak
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('streakBadge').style.display = (state.mode === 'learn' && state.streak >= 2) ? 'flex' : 'none';
+
+  // question
+  document.getElementById('questionText').innerHTML = q.question;
+
+  // answers
+  const grid = document.getElementById('answersGrid');
+  const letters = ['A', 'B', 'C', 'D'];
+  grid.innerHTML = q.answers.map((ans, i) =>
+    `<button class="answer-btn" onclick="selectAnswer(${i})" id="ans${i}">
+      <span class="answer-letter">${letters[i]}</span>
+      <span>${ans}</span>
+    </button>`
+  ).join('');
+
+  // explanation
+  const expBox = document.getElementById('explanationBox');
+  expBox.style.display = 'none';
+
+  // actions
+  document.getElementById('hintBtn').style.display = state.mode === 'learn' ? 'inline-flex' : 'none';
+  document.getElementById('hintBtn').disabled = false;
+  document.getElementById('nextBtn').style.display = 'none';
+
+  updateCatProgress();
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.queue[state.current];
+  const correct = q.correct;
+  const isCorrect = idx === correct;
+
+  // update stats
+  state.catStats[q.category].total++;
+  if (isCorrect) {
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    state.catStats[q.category].correct++;
+  } else {
+    state.wrong++;
+    state.streak = 0;
+    state.wrongItems.push({ q, chosen: idx, correct });
+    if (state.mode === 'learn') {
+      // spaced repetition: push a copy to repeat later
+      state.repeatQueue.push(q);
+    }
+  }
+
+  // style buttons
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[correct].classList.add('correct');
+  if (!isCorrect) btns[idx].classList.add('wrong');
+
+  // explanation (learn mode always; test mode: never during question)
+  if (state.mode === 'learn') {
+    const expBox = document.getElementById('explanationBox');
+    expBox.className = 'explanation-box' + (isCorrect ? '' : ' wrong-explain');
+    expBox.innerHTML = `<strong>${isCorrect ? '✅ Poprawna odpowiedź!' : '❌ Niepoprawna odpowiedź'}</strong>${q.explanation}`;
+    expBox.style.display = 'block';
+  }
+
+  document.getElementById('hintBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('streakBadge').style.display = (state.mode === 'learn' && state.streak >= 2) ? 'flex' : 'none';
+  updateCatProgress();
+}
+
+function useHint() {
+  if (state.hintUsed || state.answered) return;
+  state.hintUsed = true;
+  const q = state.queue[state.current];
+  const btns = document.querySelectorAll('.answer-btn');
+  // eliminate one wrong answer (not the correct one)
+  const wrongOptions = [0,1,2,3].filter(i => i !== q.correct);
+  const toEliminate = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+  state.eliminatedIndex = toEliminate;
+  btns[toEliminate].classList.add('eliminated');
+  btns[toEliminate].disabled = true;
+  document.getElementById('hintBtn').disabled = true;
+}
+
+function nextQuestion() {
+  state.current++;
+  // inject repeat items when natural queue ends (learn mode)
+  if (state.mode === 'learn' && state.current >= state.queue.length && state.repeatQueue.length > 0) {
+    const toAdd = shuffle([...state.repeatQueue]);
+    state.repeatQueue = [];
+    state.queue = [...state.queue, ...toAdd];
+  }
+  if (state.current >= state.queue.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(state.timerInterval);
+  const total = state.queue.length;
+  const pct = Math.round((state.correct / total) * 100);
+
+  // calculate time
+  let timeStr = '–';
+  if (state.timerEnabled) {
+    const elapsed = 20 * 60 - state.timerSeconds;
+    const em = Math.floor(elapsed / 60), es = elapsed % 60;
+    timeStr = `${em}:${es.toString().padStart(2,'0')}`;
+  }
+
+  // score ring animation
+  showScreen('resultsScreen');
+  document.getElementById('homeBtn').style.display = 'flex';
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('statCorrect').textContent = state.correct;
+  document.getElementById('statWrong').textContent = state.wrong;
+  document.getElementById('statTime').textContent = timeStr;
+
+  // grade
+  const {text, color, msg} = getGrade(pct);
+  const gb = document.getElementById('gradeBadge');
+  gb.textContent = text;
+  gb.style.background = color;
+  gb.style.color = 'white';
+  document.getElementById('gradeMsg').textContent = msg;
+
+  // animate ring
+  setTimeout(() => {
+    const circle = document.getElementById('scoreCircle');
+    const circumference = 364.4;
+    const offset = circumference * (1 - pct / 100);
+    circle.style.transition = 'stroke-dashoffset 1s ease';
+    circle.style.strokeDashoffset = offset;
+    circle.style.stroke = pct >= 60 ? 'var(--green)' : pct >= 40 ? 'var(--yellow)' : 'var(--red)';
+  }, 100);
+
+  // weak areas
+  if (pct < 60) {
+    const weakCats = [...new Set(state.wrongItems.map(w => w.q.category))];
+    state.weakCats = weakCats;
+    const alertEl = document.getElementById('weakAreasAlert');
+    alertEl.innerHTML = `<strong>⚠ Słabe obszary wykryte!</strong>Masz trudności z: <em>${weakCats.join(', ')}</em>. Polecamy tryb nauki dla tych kategorii.`;
+    alertEl.style.display = 'block';
+    document.getElementById('practiceWeakBtn').style.display = 'flex';
+  }
+
+  // wrong list
+  if (state.wrongItems.length > 0) {
+    document.getElementById('wrongListTitle').style.display = 'block';
+    const wl = document.getElementById('wrongList');
+    wl.innerHTML = state.wrongItems.map(({q, chosen, correct}) => `
+      <div class="wrong-item">
+        <div class="wi-q">${q.question}</div>
+        <div class="wi-correct">✅ Poprawna: ${q.answers[correct]}</div>
+        ${chosen !== correct ? `<div style="color:var(--red);font-size:0.83rem;margin-bottom:4px">❌ Twoja: ${q.answers[chosen]}</div>` : ''}
+        <div class="wi-explain">${q.explanation}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function getGrade(pct) {
+  if (pct >= 90) return {text:'Celujący (6)', color:'var(--accent)', msg:'Doskonały wynik! Opanowałeś materiał w stopniu celującym.'};
+  if (pct >= 75) return {text:'Bardzo dobry (5)', color:'var(--green)', msg:'Świetna robota! Masz solidną wiedzę z tego działu.'};
+  if (pct >= 60) return {text:'Dobry (4)', color:'#16a34a', msg:'Dobry wynik! Kilka obszarów wymaga jeszcze powtórki.'};
+  if (pct >= 40) return {text:'Dostateczny (3)', color:'var(--yellow)', msg:'Zaliczasz, ale warto powtórzyć słabsze obszary.'};
+  return {text:'Niedostateczny (1)', color:'var(--red)', msg:'Potrzebujesz więcej nauki. Skorzystaj z trybu nauki!'};
+}
+
+function practiceWeak() {
+  state.selectedCats = [...state.weakCats];
+  state.mode = 'learn';
+  document.getElementById('modeLearn').classList.add('selected');
+  document.getElementById('modeTest').classList.remove('selected');
+  startQuiz();
+}
+
+function updateCatProgress() {
+  if (state.mode !== 'learn') return;
+  const list = document.getElementById('catProgressList');
+  list.innerHTML = CATEGORIES.map(cat => {
+    const s = state.catStats[cat];
+    const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    const total = QUESTIONS.filter(q => q.category === cat).length;
+    return `<div class="cat-row">
+      <div class="cat-row-label"><span>${cat}</span><span>${s.correct}/${s.total} (${pct}%)</span></div>
+      <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION & HELPERS
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showStart() {
+  clearInterval(state.timerInterval);
+  showScreen('startScreen');
+  document.getElementById('homeBtn').style.display = 'none';
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ═══════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════
+function initTheme() {
+  const html = document.documentElement;
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (isDark) html.setAttribute('data-theme', 'dark');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const current = html.getAttribute('data-theme');
+    html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    lucide.createIcons();
+  });
+}
+
+document.getElementById('homeBtn').addEventListener('click', () => {
+  if (confirm('Wyjść do menu głównego? Postęp zostanie utracony.')) showStart();
+});
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+buildCategoryGrid();
+selectMode('learn');
+initTheme();
+lucide.createIcons();
+</script>
+</body>
+</html>

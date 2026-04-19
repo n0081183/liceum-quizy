@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liczby Rzeczywiste - Aplikacja Edukacyjna</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #0f172a;
+            --card-bg: #ffffff;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --secondary: #e2e8f0;
+            --secondary-hover: #cbd5e1;
+            --correct: #16a34a;
+            --correct-light: #dcfce7;
+            --incorrect: #dc2626;
+            --incorrect-light: #fee2e2;
+            --warning: #eab308;
+            --warning-light: #fef9c3;
+            --border: #cbd5e1;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --transition: 0.2s ease-in-out;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --secondary: #334155;
+            --secondary-hover: #475569;
+            --correct: #22c55e;
+            --correct-light: #14532d;
+            --incorrect: #ef4444;
+            --incorrect-light: #7f1d1d;
+            --warning: #facc15;
+            --warning-light: #713f12;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; transition: background-color var(--transition), color var(--transition); }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid var(--border); }
+        h1 { font-size: 1.5rem; color: var(--primary); }
+        
+        button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; font-weight: 600; padding: 10px 20px; transition: all var(--transition); outline: none; }
+        button:focus-visible { box-shadow: 0 0 0 3px var(--primary); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--secondary); color: var(--text-color); }
+        .btn-secondary:hover { background: var(--secondary-hover); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-icon { background: none; border: none; color: var(--text-color); font-size: 1.5rem; padding: 5px; cursor: pointer; }
+
+        .card { background: var(--card-bg); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); margin-bottom: 20px; transition: background-color var(--transition); }
+        
+        .view { display: none; animation: fadeIn 0.3s; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Home View */
+        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .mode-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 30px 20px; cursor: pointer; border: 2px solid var(--border); }
+        .mode-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .mode-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+        /* Quiz View */
+        .quiz-header { display: flex; justify-content: space-between; font-size: 0.9rem; color: #64748b; margin-bottom: 15px; align-items: center;}
+        [data-theme="dark"] .quiz-header { color: #94a3b8; }
+        .progress-bar-container { width: 100%; height: 8px; background: var(--secondary); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+        
+        /* Tagi przy pytaniu */
+        .q-tags { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+        .tag-cat { background: var(--secondary); color: var(--text-color); }
+        .tag-diff-easy { background: var(--correct-light); color: var(--correct); }
+        .tag-diff-medium { background: var(--warning-light); color: #b45309; }
+        .tag-diff-hard { background: var(--incorrect-light); color: var(--incorrect); }
+        [data-theme="dark"] .tag-diff-medium { color: var(--warning); }
+
+        .question-text { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; }
+        .answers-grid { display: grid; gap: 12px; }
+        .answer-btn { text-align: left; padding: 15px 20px; font-size: 1rem; background: var(--secondary); border: 2px solid transparent; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .answer-btn:hover:not(:disabled) { background: var(--secondary-hover); }
+        .answer-btn.selected { border-color: var(--primary); background: var(--card-bg); }
+        .answer-btn.correct { background: var(--correct-light); border-color: var(--correct); color: var(--correct); }
+        .answer-btn.incorrect { background: var(--incorrect-light); border-color: var(--incorrect); color: var(--incorrect); }
+        .answer-btn:disabled { cursor: default; }
+
+        .feedback-panel { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .feedback-panel.correct { background: var(--correct-light); border-left: 4px solid var(--correct); }
+        .feedback-panel.incorrect { background: var(--incorrect-light); border-left: 4px solid var(--incorrect); }
+        .feedback-title { font-weight: bold; margin-bottom: 5px; }
+        .learning-note { margin-top: 10px; font-style: italic; font-size: 0.9rem; color: #475569; }
+        [data-theme="dark"] .learning-note { color: #94a3b8; }
+
+        .controls { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; flex-wrap: wrap; }
+        .streak-counter { display: inline-flex; align-items: center; gap: 5px; color: var(--warning); font-weight: bold; }
+
+        /* Stats & Results */
+        .result-score { text-align: center; font-size: 3rem; font-weight: bold; color: var(--primary); margin: 20px 0; }
+        .category-stats { margin-top: 20px; }
+        .stat-row { display: flex; align-items: center; margin-bottom: 10px; }
+        .stat-label { width: 150px; font-size: 0.9rem; }
+        .stat-bar-bg { flex-grow: 1; height: 10px; background: var(--secondary); border-radius: 5px; overflow: hidden; margin: 0 15px; }
+        .stat-bar-fill { height: 100%; background: var(--primary); }
+        .stat-value { width: 40px; text-align: right; font-size: 0.9rem; font-weight: bold; }
+        
+        .mistakes-list { margin-top: 30px; }
+        .mistake-item { border-bottom: 1px solid var(--border); padding: 15px 0; }
+        
+        /* Cheatsheet */
+        .cheatsheet-section { margin-bottom: 20px; }
+        .cheatsheet-section h3 { color: var(--primary); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+        .cheatsheet-section ul { list-style-position: inside; margin-left: 10px; }
+
+        .hidden { display: none !important; }
+        
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; }
+            .controls button { width: 100%; }
+            .stat-row { flex-direction: column; align-items: flex-start; }
+            .stat-bar-bg { margin: 5px 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>MathMaster: Liczby Rzeczywiste</h1>
+        <div>
+            <button class="btn-icon" id="theme-toggle" aria-label="Zmień motyw" title="Zmień motyw">🌓</button>
+        </div>
+    </header>
+
+    <div id="view-home" class="view active">
+        <div class="card">
+            <h2>Witaj w aplikacji do nauki matematyki!</h2>
+            <p>Aplikacja dla klasy 1 LO. Wybierz tryb nauki, sprawdź się w teście lub przećwicz swoje błędy. System sam wyłapie, co sprawia Ci trudność.</p>
+            
+            <div class="home-grid">
+                <div class="card mode-card" onclick="app.startStudy()">
+                    <span class="mode-icon">📚</span>
+                    <h3>Tryb Nauki</h3>
+                    <p>Ucz się z natychmiastowymi wyjaśnieniami. Mieszanka wszystkich kategorii.</p>
+                </div>
+                <div class="card mode-card" onclick="app.startTest()">
+                    <span class="mode-icon">📝</span>
+                    <h3>Test (20 pytań)</h3>
+                    <p>Sprawdź swoją wiedzę. Wynik i analiza błędów na końcu.</p>
+                </div>
+                <div class="card mode-card" onclick="app.startReview()">
+                    <span class="mode-icon">🎯</span>
+                    <h3>Powtórka błędów</h3>
+                    <p>Ćwicz tylko to, w czym popełniłeś błędy. Skup się na słabych punktach.</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-outline" onclick="app.showView('view-cheatsheet')">📖 Szybka Ściąga (Wzory i Pojęcia)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-quiz" class="view">
+        <div class="card">
+            <div class="quiz-header">
+                <span id="quiz-mode-label">Tryb: Nauka</span>
+                <span id="quiz-streak" class="streak-counter hidden">🔥 <span id="streak-count">0</span></span>
+                <span id="quiz-progress">Pytanie 1/20</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-fill" class="progress-bar"></div>
+            </div>
+            
+            <div id="q-tags" class="q-tags"></div>
+            
+            <div class="question-text" id="q-text">Treść pytania?</div>
+            
+            <div class="answers-grid" id="q-answers">
+                </div>
+
+            <div id="feedback-panel" class="feedback-panel">
+                <div class="feedback-title" id="feedback-title">Dobrze!</div>
+                <div id="feedback-explanation">Wyjaśnienie.</div>
+                <div class="learning-note" id="feedback-note">Notatka</div>
+            </div>
+
+            <div class="controls" id="quiz-controls-pre">
+                <button class="btn-secondary" id="btn-hint" onclick="app.showHint()">💡 Wskazówka</button>
+                <button class="btn-outline" id="btn-hard" onclick="app.markHard()">⭐ Oznacz jako trudne</button>
+                <button class="btn-secondary" id="btn-skip" onclick="app.skipQuestion()">Pomiń ⏭️</button>
+                <button class="btn-primary hidden" id="btn-submit" onclick="app.checkAnswerTest()">Zatwierdź (Test)</button>
+            </div>
+            
+            <div class="controls hidden" id="quiz-controls-post">
+                <button class="btn-secondary" onclick="app.endSession()">Zakończ</button>
+                <button class="btn-primary" id="btn-next" onclick="app.nextQuestion()">Następne pytanie ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-result" class="view">
+        <div class="card">
+            <h2>Podsumowanie sesji</h2>
+            <div class="result-score" id="res-score">15/20</div>
+            <p style="text-align: center; font-size: 1.2rem; font-weight: bold;" id="res-grade">Bardzo dobrze!</p>
+            <p style="text-align: center; margin-bottom: 20px;" id="res-desc">Opis wyniku.</p>
+
+            <h3>Analiza kategorii</h3>
+            <div class="category-stats" id="res-categories">
+                </div>
+
+            <div id="res-recommendation" style="margin-top: 20px; padding: 15px; background: var(--warning-light); border-left: 4px solid var(--warning); border-radius: 4px; color: var(--text-color);">
+                Rekomendacja co do dalszej nauki.
+            </div>
+
+            <div class="controls" style="justify-content: center; margin-top: 30px;">
+                <button class="btn-primary" onclick="app.startReview()" id="btn-review-mistakes">Przećwicz błędy</button>
+                <button class="btn-secondary" onclick="app.showView('view-home')">Menu Główne</button>
+            </div>
+
+            <div id="mistakes-container" class="mistakes-list hidden">
+                <h3>Twoje błędy w tym teście:</h3>
+                <div id="mistakes-list-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-cheatsheet" class="view">
+        <div class="card">
+            <h2>Szybka Ściąga - Liczby Rzeczywiste</h2>
+            <div class="controls" style="margin-bottom: 20px;">
+                <button class="btn-secondary" onclick="app.showView('view-home')">⬅ Wróć do menu</button>
+            </div>
+            
+            <div class="cheatsheet-section">
+                <h3>Zbiory Liczbowe</h3>
+                <ul>
+                    <li><strong>N (Naturalne)</strong>: {0, 1, 2, 3, ...}</li>
+                    <li><strong>Z (Całkowite)</strong>: {..., -2, -1, 0, 1, 2, ...}</li>
+                    <li><strong>Q (Wymierne)</strong>: Liczby, które można zapisać jako ułamek p/q (np. 1/2, -3, 0.75, 0.(3)).</li>
+                    <li><strong>IQ (Niewymierne)</strong>: Nie da się ich zapisać jako ułamek zwykły (np. &radic;2, &pi;). Ich rozwinięcie dziesiętne jest nieskończone i nieokresowe.</li>
+                    <li><strong>R (Rzeczywiste)</strong>: N, Z, Q i IQ razem. Pokrywają całą oś liczbową.</li>
+                </ul>
+            </div>
+            <div class="cheatsheet-section">
+                <h3>Wartość Bezwzględna</h3>
+                <ul>
+                    <li>|x| to odległość liczby x od 0 na osi liczbowej. Nigdy nie jest ujemna!</li>
+                    <li>|x| = x dla x &ge; 0; |x| = -x dla x &lt; 0.</li>
+                    <li>Równanie |x - a| = r oznacza: odległość x od punktu 'a' wynosi 'r'.</li>
+                </ul>
+            </div>
+            <div class="cheatsheet-section">
+                <h3>Potęgi i Pierwiastki</h3>
+                <ul>
+                    <li>a<sup>m</sup> &middot; a<sup>n</sup> = a<sup>m+n</sup></li>
+                    <li>a<sup>m</sup> : a<sup>n</sup> = a<sup>m-n</sup></li>
+                    <li>(a<sup>m</sup>)<sup>n</sup> = a<sup>m&middot;n</sup></li>
+                    <li>a<sup>-n</sup> = 1 / a<sup>n</sup> (dla a &ne; 0)</li>
+                    <li>a<sup>m/n</sup> = <sup>n</sup>&radic;(a<sup>m</sup>)</li>
+                </ul>
+            </div>
+            <div class="cheatsheet-section">
+                <h3>Logarytmy</h3>
+                <ul>
+                    <li>log<sub>a</sub>b = c  wtedy i tylko wtedy, gdy  a<sup>c</sup> = b</li>
+                    <li>log<sub>a</sub>(x&middot;y) = log<sub>a</sub>x + log<sub>a</sub>y</li>
+                    <li>log<sub>a</sub>(x/y) = log<sub>a</sub>x - log<sub>a</sub>y</li>
+                    <li>log<sub>a</sub>(x<sup>k</sup>) = k &middot; log<sub>a</sub>x</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- BAZA PYTAŃ (80 pytań) ---
+const questionsDB = [
+    // --- Liczby naturalne i całkowite ---
+    { id: 1, category: "Liczby naturalne i całkowite", difficulty: "easy", question: "Która z poniższych liczb należy do zbioru liczb naturalnych?", answers: ["-3", "0", "1/2", "&radic;2"], correctIndex: 1, explanation: "W polskiej szkole standardowo przyjmuje się, że 0 należy do liczb naturalnych (służy do liczenia: 'zero jabłek'). -3 to liczba całkowita ujemna.", hint: "Liczby naturalne służą do liczenia elementów zbiorów.", learningNote: "Zbiór N = {0, 1, 2, 3, ...}" },
+    { id: 2, category: "Liczby naturalne i całkowite", difficulty: "easy", question: "Ile liczb całkowitych leży między -3,5 a 2,1?", answers: ["4", "5", "6", "7"], correctIndex: 2, explanation: "Są to liczby: -3, -2, -1, 0, 1, 2. Jest ich dokładnie 6.", hint: "Wypisz na palcach wszystkie liczby całkowite od -3 w górę aż do 2.", learningNote: "Liczby całkowite to ujemne, zero i dodatnie liczby bez części ułamkowej." },
+    { id: 3, category: "Liczby naturalne i całkowite", difficulty: "medium", question: "Które z poniższych zdań jest PRAWDZIWE?", answers: ["Każda liczba naturalna jest całkowita.", "Każda liczba całkowita jest naturalna.", "Iloczyn dwóch liczb naturalnych może być liczbą ujemną.", "Suma dwóch liczb ujemnych może być liczbą naturalną."], correctIndex: 0, explanation: "Zbiór liczb naturalnych (N) zawiera się w zbiorze liczb całkowitych (Z). Zatem każda naturalna jest całkowita.", hint: "Narysuj sobie zbiory (tzw. 'jajka'). Zbiór N siedzi wewnątrz Z.", learningNote: "Hierarchia zbiorów: N &sub; Z &sub; Q &sub; R." },
+    { id: 4, category: "Liczby naturalne i całkowite", difficulty: "medium", question: "Suma dwóch kolejnych liczb całkowitych parzystych wynosi 26. Jakie to liczby?", answers: ["10 i 16", "12 i 14", "13 i 13", "11 i 15"], correctIndex: 1, explanation: "Liczby muszą być parzyste i kolejne. 12 + 14 = 26. (11 i 15 to nieparzyste).", hint: "Oznacz pierwszą jako 2n, drugą jako 2n+2.", learningNote: "Liczbę parzystą zapisujemy jako 2k, a nieparzystą jako 2k+1 (gdzie k to liczba całkowita)." },
+    { id: 5, category: "Liczby naturalne i całkowite", difficulty: "hard", question: "Jeżeli n jest liczbą naturalną, to wyrażenie n(n+1)(n+2) jest zawsze podzielne przez:", answers: ["4", "5", "6", "9"], correctIndex: 2, explanation: "To iloczyn trzech kolejnych liczb naturalnych. Wśród nich jest co najmniej jedna parzysta (podzielna przez 2) i dokładnie jedna podzielna przez 3. Iloczyn dzieli się więc przez 2*3 = 6.", hint: "Wybierz sobie kilka kolejnych liczb (np. 1,2,3 albo 2,3,4) i sprawdź ich iloczyn.", learningNote: "Iloczyn k kolejnych liczb całkowitych jest zawsze podzielny przez k!" },
+    { id: 6, category: "Liczby naturalne i całkowite", difficulty: "easy", question: "Wynik działania -8 - (-12) wynosi:", answers: ["-20", "-4", "4", "20"], correctIndex: 2, explanation: "-8 - (-12) = -8 + 12 = 4.", hint: "Dwa minusy obok siebie dają plus.", learningNote: "Odejmowanie liczby ujemnej to dodawanie liczby dodatniej." },
+    { id: 7, category: "Liczby naturalne i całkowite", difficulty: "medium", question: "Reszta z dzielenia liczby 17 przez 5 wynosi:", answers: ["2", "3", "3.4", "1"], correctIndex: 0, explanation: "17 = 3 * 5 + 2. Reszta to 2.", hint: "Ile pełnych piątek mieści się w 17? Ile zostaje?", learningNote: "Wzór na dzielenie z resztą: a = q*b + r, gdzie 0 &le; r &lt; b." },
+    { id: 8, category: "Liczby naturalne i całkowite", difficulty: "medium", question: "NWD(18, 24) (Największy Wspólny Dzielnik) wynosi:", answers: ["3", "4", "6", "72"], correctIndex: 2, explanation: "Dzielniki 18: 1,2,3,6,9,18. Dzielniki 24: 1,2,3,4,6,8,12,24. Największy wspólny to 6.", hint: "Znajdź największą liczbę, przez którą dzieli się zarówno 18, jak i 24.", learningNote: "NWD można znaleźć rozkładając liczby na czynniki pierwsze." },
+
+    // --- Liczby wymierne i rzeczywiste ---
+    { id: 9, category: "Liczby wymierne i rzeczywiste", difficulty: "easy", question: "Liczba wymierna to taka, którą:", answers: ["Można zapisać w postaci ułamka p/q, gdzie p,q to liczby całkowite i q&ne;0", "Ma nieskończone, nieokresowe rozwinięcie dziesiętne", "Jest pierwiastkiem z liczby pierwszej", "Nie da się podzielić przez 2"], correctIndex: 0, explanation: "Definicja liczby wymiernej to możliwość zapisania jej w postaci ułamka zwykłego.", hint: "Słowo 'wymierna' pochodzi od 'wymierzać' - czyli podać stosunek dwóch liczb całkowitych.", learningNote: "Zbiór liczb wymiernych oznaczamy literą Q (od łac. quotio - stosunek)." },
+    { id: 10, category: "Liczby wymierne i rzeczywiste", difficulty: "easy", question: "Która z tych liczb jest NIEWYMIERNA?", answers: ["3,14", "&radic;16", "&pi;", "0,(3)"], correctIndex: 2, explanation: "Liczba &pi; jest niewymierna. 3,14 to ułamek dziesiętny skończony (wymierny). &radic;16 to 4. 0,(3) to 1/3.", hint: "Szukaj symboli stałych matematycznych lub pierwiastków, z których nie da się wyciągnąć dokładnej wartości całkowitej/ułamkowej.", learningNote: "Przybliżenie takie jak 3,14 to liczba wymierna (314/100). Samo &pi; jest niewymierne." },
+    { id: 11, category: "Liczby wymierne i rzeczywiste", difficulty: "medium", question: "Suma liczby wymiernej (różnej od zera) i niewymiernej jest zawsze:", answers: ["Liczbą wymierną", "Liczbą niewymierną", "Zerem", "Nie da się określić"], correctIndex: 1, explanation: "Dodanie liczby wymiernej do niewymiernej nie naprawi jej 'niewymiernego' charakteru, wynik jest niewymierny (np. 2 + &radic;3).", hint: "Pomyśl co się stanie, gdy do 2 dodasz &radic;3.", learningNote: "W(wymierna) + NW(niewymierna) = NW. Natomiast suma dwóch niewymiernych może być wymierna!" },
+    { id: 12, category: "Liczby wymierne i rzeczywiste", difficulty: "hard", question: "Iloczyn liczby wymiernej RÓŻNEJ OD ZERA i liczby niewymiernej jest:", answers: ["Zawsze wymierny", "Zawsze niewymierny", "Czasem wymierny, czasem niewymierny", "Liczbą całkowitą"], correctIndex: 1, explanation: "Mnożenie liczby niewymiernej przez niezerową wymierną daje wynik niewymierny (np. 2 * &radic;5). Gdyby wymierna wynosiła 0, wynik wynosiłby 0 (wymierna).", hint: "Zwróć uwagę na warunek 'różnej od zera'.", learningNote: "Zastrzeżenie 'różna od zera' jest kluczowe w zadaniach typu Prawda/Fałsz na maturze." },
+    { id: 13, category: "Liczby wymierne i rzeczywiste", difficulty: "easy", question: "Zamiana ułamka 3/4 na rozwinięcie dziesiętne daje:", answers: ["0,34", "0,75", "1,33", "0,43"], correctIndex: 1, explanation: "3 podzielone przez 4 to 0,75. Lub rozszerzamy ułamek do mianownika 100: (3*25)/(4*25) = 75/100.", hint: "Podziel licznik przez mianownik.", learningNote: "Warto pamiętać podstawowe ułamki: 1/4 = 0,25; 1/2 = 0,5; 3/4 = 0,75; 1/5 = 0,2." },
+    { id: 14, category: "Liczby wymierne i rzeczywiste", difficulty: "medium", question: "Która relacja między zbiorami jest poprawna?", answers: ["R &sub; Q", "Q &sub; Z", "Z &sub; Q", "IQ &sub; Z"], correctIndex: 2, explanation: "Zbiór liczb całkowitych (Z) jest podzbiorem wymiernych (Q).", hint: "Najpierw uczyliśmy się naturalnych, potem dodaliśmy ujemne (całkowite), potem ułamki (wymierne).", learningNote: "Pamiętaj ciąg: N &sub; Z &sub; Q &sub; R." },
+    { id: 15, category: "Liczby wymierne i rzeczywiste", difficulty: "hard", question: "Która z liczb jest odwrotnością liczby 2/3?", answers: ["-2/3", "3/2", "-3/2", "0,66"], correctIndex: 1, explanation: "Odwrotność liczby a to 1/a. Zamieniamy miejscami licznik i mianownik. Odwrotność 2/3 to 3/2.", hint: "Odwróć ułamek 'do góry nogami'. Nie zmieniaj znaku!", learningNote: "Liczba odwrotna to zamiana licznika z mianownikiem. Liczba przeciwna to zmiana znaku." },
+    { id: 16, category: "Liczby wymierne i rzeczywiste", difficulty: "medium", question: "Liczba przeciwna do -(&radic;5 - 2) to:", answers: ["&radic;5 - 2", "-&radic;5 - 2", "&radic;5 + 2", "2 - &radic;5"], correctIndex: 0, explanation: "Liczba przeciwna polega na pomnożeniu przez -1. Skoro mamy minus przed nawiasem, wystarczy go zdjąć.", hint: "Liczba przeciwna do 'x' to '-x'. Co się stanie, gdy dasz minus przed już istniejący minus?", learningNote: "Nie myl liczby przeciwnej z odwrotnością!" },
+
+    // --- Oś liczbowa i przedziały ---
+    { id: 17, category: "Oś liczbowa i przedziały", difficulty: "easy", question: "Przedział obustronnie domknięty oznaczamy nawiasami:", answers: ["( , )", "&lt; , &gt;", "[ , )", "{ , }"], correctIndex: 1, explanation: "W Polsce standardowo używamy nawiasów trójkątnych &lt; &gt; (lub ostrych) dla przedziałów domkniętych.", hint: "Domknięty znaczy 'zawiera końce', nawiasy muszą to mocno zamykać.", learningNote: "Zapis &lt;a, b&gt; oznacza, że liczby a i b należą do przedziału." },
+    { id: 18, category: "Oś liczbowa i przedziały", difficulty: "medium", question: "Zapis x &isin; (-2; 5&gt; oznacza nierówność:", answers: ["-2 &le; x &le; 5", "-2 &lt; x &le; 5", "-2 &lt; x &lt; 5", "-2 &le; x &lt; 5"], correctIndex: 1, explanation: "Nawias okrągły przy -2 oznacza ostrą nierówność (x > -2). Nawias domknięty przy 5 oznacza słabą nierówność (x &le; 5).", hint: "Nawias ( to ostry znak &lt;. Nawias &gt; to &le;.", learningNote: "Zwracaj uwagę na kierunek i typ nawiasu przy tłumaczeniu na nierówności." },
+    { id: 19, category: "Oś liczbowa i przedziały", difficulty: "medium", question: "Częścią wspólną (iloczynem) przedziałów (-2; 4) oraz &lt;0; 6&gt; jest przedział:", answers: ["&lt;0; 4)", "(-2; 6&gt;", "(0; 4)", "(-2; 0&gt;"], correctIndex: 0, explanation: "Rysując na osi: liczby od -2 do 4 oraz od 0 włącznie do 6. Część wspólna to od 0 (domknięty) do 4 (otwarty).", hint: "Narysuj oś liczbową, zaznacz oba przedziały i znajdź miejsce, gdzie 'dachy' się pokrywają.", learningNote: "Iloczyn (A &cap; B) to część wspólna obu przedziałów." },
+    { id: 20, category: "Oś liczbowa i przedziały", difficulty: "hard", question: "Sumą przedziałów (-&infin;; 3&gt; &cup; (1; 5) jest:", answers: ["(1; 3&gt;", "(-&infin;; 5)", "(-&infin;; 5&gt;", "&lt;3; 5)"], correctIndex: 1, explanation: "Pierwszy przedział dochodzi do 3 włącznie, drugi zaczyna się od 1 i idzie do 5. Nachodzą na siebie, więc łączą się w jeden ciągły przedział od minus nieskończoności do 5 (otwarty).", hint: "Suma znaczy 'bierzemy wszystko, co jest w jednym LUB w drugim'.", learningNote: "Znak sumy &cup; kojarz z literą U (Unia) - zbieramy wszystko." },
+    { id: 21, category: "Oś liczbowa i przedziały", difficulty: "easy", question: "Odległość między liczbami -3 i 7 na osi liczbowej wynosi:", answers: ["4", "-10", "10", "21"], correctIndex: 2, explanation: "Od -3 do 0 mamy 3 jednostki, od 0 do 7 mamy 7 jednostek. Razem 10. |7 - (-3)| = 10.", hint: "Odejmij mniejszą liczbę od większej.", learningNote: "Odległość na osi liczymy za pomocą wartości bezwzględnej różnicy: |a - b|." },
+    { id: 22, category: "Oś liczbowa i przedziały", difficulty: "medium", question: "Największą liczbą CAŁKOWITĄ należącą do przedziału (-&infin;; 5) jest:", answers: ["5", "4", "6", "Nie ma takiej liczby"], correctIndex: 1, explanation: "Przedział jest otwarty przy 5, więc 5 do niego nie należy. Najbliższą mniejszą całkowitą jest 4.", hint: "Zwróć uwagę na rodzaj nawiasu przy piątce.", learningNote: "Nawias okrągły wyrzuca liczbę ze zbioru." },
+    { id: 23, category: "Oś liczbowa i przedziały", difficulty: "medium", question: "Rozwiązaniem nierówności 2x - 4 &lt; 0 jest przedział:", answers: ["(2; +&infin;)", "(-&infin;; -2)", "(-&infin;; 2)", "&lt;2; +&infin;)"], correctIndex: 2, explanation: "2x - 4 < 0 &rArr; 2x < 4 &rArr; x < 2. Zapis przedziałowy to od minus nieskończoności do 2 otwarty.", hint: "Przenieś 4 na drugą stronę i podziel przez 2.", learningNote: "Pamiętaj, że przy dzieleniu/mnożeniu nierówności przez liczbę ujemną zmieniamy znak nierówności na przeciwny (tutaj dzieliliśmy przez dodatnią, więc nie)." },
+    { id: 24, category: "Oś liczbowa i przedziały", difficulty: "hard", question: "Zbiór R \\ {-2, 2} (liczby rzeczywiste z wyłączeniem -2 i 2) można zapisać jako sumę przedziałów:", answers: ["(-&infin;; -2) &cup; (2; +&infin;)", "(-&infin;; -2&gt; &cup; &lt;-2; 2&gt; &cup; &lt;2; +&infin;)", "(-&infin;; -2) &cup; (-2; 2) &cup; (2; +&infin;)", "(-&infin;; 2) &cup; (-2; +&infin;)"], correctIndex: 2, explanation: "Musimy wyrzucić pojedyncze punkty, więc robimy przerwy w tych miejscach używając nawiasów otwartych.", hint: "Wyobraź sobie oś, z której gumką ścierasz dokładnie punkty -2 i 2.", learningNote: "Znak '\\' oznacza różnicę zbiorów." },
+
+    // --- Rozwinięcia dziesiętne i zaokrąglenia ---
+    { id: 25, category: "Rozwinięcia dziesiętne", difficulty: "easy", question: "Liczba 0,(6) w postaci ułamka zwykłego to:", answers: ["6/10", "2/3", "6/100", "1/6"], correctIndex: 1, explanation: "0,(6) = 6/9. Po skróceniu przez 3 otrzymujemy 2/3.", hint: "Ułamki okresowe mają w mianowniku 9, 99, 999 itd.", learningNote: "Szybki sposób na ułamek czysto okresowy: w liczniku okres, w mianowniku tyle dziewiątek, ile cyfr w okresie." },
+    { id: 26, category: "Rozwinięcia dziesiętne", difficulty: "easy", question: "Zaokrąglenie liczby 3,456 do części dziesiętnych to:", answers: ["3,4", "3,5", "3,45", "3,46"], correctIndex: 1, explanation: "Części dziesiętne to jedna cyfra po przecinku. Następna cyfra to 5, więc zaokrąglamy w górę z 3,4 do 3,5.", hint: "Spójrz na drugą cyfrę po przecinku. Jeśli jest &ge; 5, dodaj 1 do poprzedniej.", learningNote: "Zasada zaokrąglania: 0-4 w dół, 5-9 w górę." },
+    { id: 27, category: "Rozwinięcia dziesiętne", difficulty: "medium", question: "Ułamek 5/8 ma rozwinięcie dziesiętne:", answers: ["Skończone", "Nieskończone okresowe", "Nieskończone nieokresowe", "Brak rozwinięcia"], correctIndex: 0, explanation: "Mianownik 8 rozkłada się tylko na potęgi dwójki (2^3). Jeśli mianownik nieskracalnego ułamka ma w rozkładzie tylko 2 i/lub 5, to ułamek jest skończony. Wynosi 0,625.", hint: "Sprawdź na jakie czynniki pierwsze rozkłada się liczba 8.", learningNote: "Ułamek jest skończony, gdy mianownik dzieli się tylko na 2 lub 5." },
+    { id: 28, category: "Rozwinięcia dziesiętne", difficulty: "medium", question: "Liczba 0,1(23) zapisana w postaci ułamka zwykłego to:", answers: ["123/999", "123/1000", "122/990", "12/99"], correctIndex: 2, explanation: "x = 0,12323... 10x = 1,2323... 1000x = 123,2323... 1000x - 10x = 990x. 123,23... - 1,23... = 122. Czyli 990x = 122 &rArr; x = 122/990.", hint: "Pomnóż liczbę tak, aby przesunąć przecinek przed okres, a potem za okres.", learningNote: "Zapis ułamka mieszano-okresowego wymaga ułożenia układu równań z przesuwaniem przecinka." },
+    { id: 29, category: "Rozwinięcia dziesiętne", difficulty: "hard", question: "Co jest większe: 0,999... czy 1?", answers: ["0,999... jest mniejsze od 1", "Są równe", "1 jest odrobinę większe", "Nie da się tego porównać"], correctIndex: 1, explanation: "Matematycznie 0,(9) = 1. Dowód: x = 0,(9) / *10 &rArr; 10x = 9,(9) &rArr; 10x - x = 9 &rArr; 9x = 9 &rArr; x = 1.", hint: "Zastosuj metodę zamiany ułamka okresowego na zwykły.", learningNote: "0,(9) to nieskończona suma ciągu geometrycznego, która sumuje się dokładnie do 1." },
+    { id: 30, category: "Rozwinięcia dziesiętne", difficulty: "medium", question: "Zaokrąglenie liczby 14,995 do dwóch miejsc po przecinku daje:", answers: ["14,99", "15,00", "14,90", "15"], correctIndex: 1, explanation: "Trzecia cyfra to 5, więc zaokrąglamy drugą cyfrę (9) w górę, co daje 10, przenosimy 1, znów mamy 10 itd. Wynik to 15,00. Musimy napisać zera, by zachować dokładność.", hint: "Zaokrąglenie w górę liczby kończącej się rzędem dziewiątek 'przenosi się' na kolejne pozycje.", learningNote: "Jeśli wymagana jest dokładność do 2 miejsc, odpowiedź '15' jest formalnie niepełna, należy podać '15,00'." },
+    { id: 31, category: "Rozwinięcia dziesiętne", difficulty: "easy", question: "Błąd bezwzględny przybliżenia liczby 10 za pomocą liczby 10,5 wynosi:", answers: ["0,5", "-0,5", "5%", "1"], correctIndex: 0, explanation: "Błąd bezwzględny = |wartość dokładna - wartość przybliżona| = |10 - 10,5| = |-0,5| = 0,5.", hint: "Błąd bezwzględny to odległość między obiema wartościami.", learningNote: "Błąd bezwzględny wyraża się zawsze liczbą nieujemną (ze względu na moduł)." },
+    { id: 32, category: "Rozwinięcia dziesiętne", difficulty: "hard", question: "Która cyfra znajduje się na 20. miejscu po przecinku w rozwinięciu liczby 5/7?", answers: ["1", "4", "2", "8"], correctIndex: 0, explanation: "5/7 = 0,714285... Okres ma 6 cyfr. Reszta z 20 : 6 wynosi 2. Drugą cyfrą w okresie '714285' jest 1.", hint: "Podziel pisemnie 5 przez 7 aby znaleźć okres, a potem podziel 20 przez długość okresu i spójrz na resztę.", learningNote: "Dzielenie modulo pozwala rozwiązywać zadania z powtarzającymi się sekwencjami." },
+
+    // --- Wartość bezwzględna ---
+    { id: 33, category: "Wartość bezwzględna", difficulty: "easy", question: "Wartość wyrażenia |-5| + |3| wynosi:", answers: ["-2", "8", "-8", "2"], correctIndex: 1, explanation: "|-5| = 5, |3| = 3. Zatem 5 + 3 = 8.", hint: "Moduł to 'zdejmij minus jeśli jest'.", learningNote: "Wartość bezwzględna z dowolnej liczby jest zawsze nieujemna." },
+    { id: 34, category: "Wartość bezwzględna", difficulty: "medium", question: "Rozwiązaniem równania |x| = 7 jest:", answers: ["Tylko 7", "Tylko -7", "7 lub -7", "Brak rozwiązań"], correctIndex: 2, explanation: "Odległość od zera wynosi 7 dla dwóch liczb: z prawej (7) i z lewej (-7).", hint: "Jakie liczby są odległe o 7 jednostek od zera na osi?", learningNote: "Równanie |x|=a (dla a>0) ma zawsze dwa rozwiązania: x=a lub x=-a." },
+    { id: 35, category: "Wartość bezwzględna", difficulty: "medium", question: "Równanie |x| = -3 ma:", answers: ["Dwa rozwiązania", "Jedno rozwiązanie", "Nieskończenie wiele rozwiązań", "Brak rozwiązań"], correctIndex: 3, explanation: "Wartość bezwzględna z dowolnej liczby nigdy nie jest ujemna, więc nie może wynosić -3.", hint: "Zastanów się, czy odległość może być ujemna.", learningNote: "Zawsze najpierw sprawdź prawą stronę równania z modułem." },
+    { id: 36, category: "Wartość bezwzględna", difficulty: "hard", question: "Interpretacją geometryczną nierówności |x - 2| &lt; 5 jest:", answers: ["Zbiór punktów odległych od 2 o mniej niż 5", "Zbiór punktów odległych od -2 o mniej niż 5", "Zbiór punktów odległych od 5 o mniej niż 2", "Zbiór punktów odległych od 2 o więcej niż 5"], correctIndex: 0, explanation: "|x - a| < r oznacza punkty, których odległość od 'a' jest mniejsza niż 'r'. Tutaj środkiem jest 2, a promieniem 5.", hint: "Wzór |x - a| oznacza odległość x od a.", learningNote: "Środek odczytujemy ze zmienionym znakiem: dla |x - 2| środkiem jest 2." },
+    { id: 37, category: "Wartość bezwzględna", difficulty: "hard", question: "Wartość wyrażenia |2 - &radic;5| wynosi:", answers: ["2 - &radic;5", "&radic;5 - 2", "2 + &radic;5", "-2 - &radic;5"], correctIndex: 1, explanation: "&radic;5 to ok. 2,23. Zatem 2 - &radic;5 < 0 (liczba w środku jest ujemna). Opuszczając moduł dla liczby ujemnej zmieniamy znaki na przeciwne: -(2 - &radic;5) = &radic;5 - 2.", hint: "Oszacuj najpierw, czy liczba wewnątrz modułu jest dodatnia czy ujemna.", learningNote: "Jeśli a < b, to |a - b| = b - a." },
+    { id: 38, category: "Wartość bezwzględna", difficulty: "medium", question: "Rozwiązaniem nierówności |x| &gt; 4 jest przedział:", answers: ["(-4; 4)", "(-&infin;; -4) &cup; (4; +&infin;)", "(-&infin;; 4)", "(4; +&infin;)"], correctIndex: 1, explanation: "Szukamy liczb, których odległość od zera jest większa niż 4. To liczby na zewnątrz przedziału od -4 do 4.", hint: "Czy 5 pasuje? Czy -5 pasuje? Tak, to liczby 'na zewnątrz'.", learningNote: "Nierówność z '>' to suma dwóch przedziałów na zewnątrz, z '<' to jeden przedział wewnątrz." },
+    { id: 39, category: "Wartość bezwzględna", difficulty: "easy", question: "Która relacja jest zawsze prawdziwa dla dowolnej liczby rzeczywistej a?", answers: ["|a| &gt; a", "|a| &ge; 0", "|a| = a", "|a| = -a"], correctIndex: 1, explanation: "Wartość bezwzględna z dowolnej liczby jest z definicji nieujemna.", hint: "Pomyśl co się dzieje dla 0, 5 i -5.", learningNote: "|a| = a jest prawdziwe tylko dla a &ge; 0. |a| &ge; 0 to fundament." },
+    { id: 40, category: "Wartość bezwzględna", difficulty: "hard", question: "Jeśli x &lt; 0, to wyrażenie |x| / x jest równe:", answers: ["1", "-1", "x", "Brak odpowiedzi, bo nie można dzielić przez x"], correctIndex: 1, explanation: "Jeśli x jest ujemne, to |x| = -x. Zatem mamy (-x) / x = -1.", hint: "Podstaw pod x dowolną liczbę ujemną, np. -5. Ile wyniesie |-5| / (-5)?", learningNote: "W zadaniach na upraszczanie zawsze korzystaj z definicji wartości bezwzględnej." },
+
+    // --- Procenty ---
+    { id: 41, category: "Procenty", difficulty: "easy", question: "15% z liczby 200 wynosi:", answers: ["15", "30", "150", "300"], correctIndex: 1, explanation: "10% z 200 to 20. 5% to 10. Razem 30. (Lub: 0,15 * 200 = 30).", hint: "Oblicz najpierw 10% przesuwając przecinek.", learningNote: "Obliczanie w pamięci poprzez klocki: 10%, 5%, 1% jest bardzo pomocne." },
+    { id: 42, category: "Procenty", difficulty: "medium", question: "Cena butów wynosiła 200 zł. Obniżono ją o 20%, a następnie nową cenę podwyższono o 20%. Jaka jest cena końcowa?", answers: ["200 zł", "192 zł", "208 zł", "160 zł"], correctIndex: 1, explanation: "20% z 200 zł to 40 zł (cena spada do 160 zł). 20% z 160 zł to 32 zł (cena rośnie do 192 zł).", hint: "Nie dodawaj samych procentów! Druga zmiana procentowa jest liczona od NOWEJ ceny.", learningNote: "Zmiany procentowe nie są symetryczne. Wzrost i spadek o ten sam % nie daje pierwotnej kwoty." },
+    { id: 43, category: "Procenty", difficulty: "medium", question: "Kwotę netto 100 zł powiększono o 23% podatku VAT. Kwota brutto to:", answers: ["123 zł", "23 zł", "100 zł", "77 zł"], correctIndex: 0, explanation: "Podatek VAT to dodatkowa kwota doliczana do ceny netto. 23% ze 100 to 23. 100 + 23 = 123.", hint: "Brutto = Netto + VAT.", learningNote: "Cena netto to zawsze 100% ceny podstawowej w takich zadaniach." },
+    { id: 44, category: "Procenty", difficulty: "hard", question: "Cena brutto (z VAT 8%) wynosi 54 zł. Cena netto to:", answers: ["49,68 zł", "46 zł", "50 zł", "58,32 zł"], correctIndex: 2, explanation: "Brutto to 108% netto. Czyli 1,08 * Netto = 54. Netto = 54 / 1,08 = 50.", hint: "Rozwiąż równanie: 108% pewnej liczby to 54.", learningNote: "Błędem jest obliczanie 8% z ceny brutto i odejmowanie tego - podatek jest liczony zawsze od ceny netto!" },
+    { id: 45, category: "Procenty", difficulty: "easy", question: "Poparcie partii wzrosło z 20% do 25%. O ile punktów procentowych (p.p.) wzrosło poparcie?", answers: ["5 p.p.", "25 p.p.", "20 p.p.", "125 p.p."], correctIndex: 0, explanation: "Punkty procentowe to po prostu różnica wartości procentowych. 25 - 20 = 5.", hint: "Odejmij jedną wartość od drugiej tak samo jak zwykłe liczby.", learningNote: "Punkt procentowy (p.p.) opisuje różnicę, a 'procent' opisuje stosunek (wzrost z 20% na 25% to wzrost o 25% w stosunku do pierwotnej wartości!)." },
+    { id: 46, category: "Procenty", difficulty: "hard", question: "Poparcie partii wzrosło z 20% do 25%. O ile procent wzrosło poparcie względem wyniku początkowego?", answers: ["5%", "20%", "25%", "125%"], correctIndex: 2, explanation: "Początkowe poparcie = 20. Wzrost wynosi 5 punktów. Jakim procentem z 20 jest 5? 5/20 = 1/4 = 25%.", hint: "Zastosuj proporcję do wartości 20 jako 100%.", learningNote: "To częsta pułapka maturalna. Zobacz różnicę między 'o ile punktów' a 'o ile procent'." },
+    { id: 47, category: "Procenty", difficulty: "medium", question: "Co oznacza liczba zapisana w promilach np. 5&permil;?", answers: ["5/100", "5/10", "5/1000", "5/10000"], correctIndex: 2, explanation: "Promil to jedna tysięczna część.", hint: "Pro-cent to na sto. Pro-mil to na...", learningNote: "1% to 10&permil;." },
+    { id: 48, category: "Procenty", difficulty: "medium", question: "W klasie jest 12 dziewcząt i 8 chłopców. Jaki procent klasy stanowią chłopcy?", answers: ["8%", "40%", "60%", "66%"], correctIndex: 1, explanation: "Cała klasa to 12 + 8 = 20 osób. Chłopcy: 8/20. Rozszerzamy ułamek razy 5: 40/100 = 40%.", hint: "Najpierw policz ile osób jest w całej klasie.", learningNote: "Zawsze sprawdzaj 'czego' (jakiej całości) dotyczy procent w pytaniu." },
+
+    // --- Potęgi ---
+    { id: 49, category: "Potęgi i notacja", difficulty: "easy", question: "Wyrażenie a<sup>3</sup> &middot; a<sup>4</sup> (dla a &ne; 0) jest równe:", answers: ["a<sup>12</sup>", "a<sup>7</sup>", "2a<sup>7</sup>", "a<sup>-1</sup>"], correctIndex: 1, explanation: "Przy mnożeniu potęg o tych samych podstawach, wykładniki dodajemy. 3 + 4 = 7.", hint: "Dwa koty i trzy koty dają dodawanie.", learningNote: "Wzór: a^m * a^n = a^(m+n)." },
+    { id: 50, category: "Potęgi i notacja", difficulty: "medium", question: "Wyrażenie (x<sup>2</sup>)<sup>3</sup> jest równe:", answers: ["x<sup>5</sup>", "x<sup>6</sup>", "x<sup>8</sup>", "x<sup>9</sup>"], correctIndex: 1, explanation: "Potęgując potęgę, wykładniki mnożymy. 2 * 3 = 6.", hint: "Masz 3 'paczki' po 2 x. Ile jest x razem?", learningNote: "Wzór: (a^m)^n = a^(m*n)." },
+    { id: 51, category: "Potęgi i notacja", difficulty: "easy", question: "Ile wynosi 5<sup>0</sup>?", answers: ["0", "1", "5", "10"], correctIndex: 1, explanation: "Każda liczba różna od zera podniesiona do potęgi zerowej wynosi 1.", hint: "To wyjątek wart zapamiętania.", learningNote: "Dla a &ne; 0, a^0 = 1. Symbol 0^0 jest symbolem nieoznaczonym." },
+    { id: 52, category: "Potęgi i notacja", difficulty: "medium", question: "Wartość wyrażenia 2<sup>-3</sup> to:", answers: ["-8", "-6", "1/6", "1/8"], correctIndex: 3, explanation: "Minus w potędze 'odwraca' liczbę. 2<sup>-3</sup> = (1/2)<sup>3</sup> = 1/8.", hint: "Znak minus w wykładniku oznacza odwrotność ułamka, nie zmianę znaku liczby!", learningNote: "a^-n = (1/a)^n." },
+    { id: 53, category: "Potęgi i notacja", difficulty: "hard", question: "Ułamek (1/3)<sup>-2</sup> wynosi:", answers: ["-1/9", "1/9", "-9", "9"], correctIndex: 3, explanation: "Minus w potędze odwraca ułamek, z 1/3 robi się 3. Zostaje potęga 2. Czyli 3<sup>2</sup> = 9.", hint: "Użyj potęgi ujemnej do odwrócenia ułamka, a potem podnieś do kwadratu.", learningNote: "Minus w wykładniku jest tylko instrukcją odwrócenia!" },
+    { id: 54, category: "Potęgi i notacja", difficulty: "medium", question: "Wynikiem dzielenia 10<sup>5</sup> przez 10<sup>2</sup> jest:", answers: ["10<sup>7</sup>", "10<sup>3</sup>", "10<sup>2.5</sup>", "100000"], correctIndex: 1, explanation: "Przy dzieleniu potęg o tych samych podstawach wykładniki odejmujemy. 5 - 2 = 3.", hint: "Odejmij dolną potęgę od górnej.", learningNote: "a^m : a^n = a^(m-n)." },
+    { id: 55, category: "Potęgi i notacja", difficulty: "medium", question: "Notacja wykładnicza liczby to zapis postaci a &middot; 10<sup>n</sup>, gdzie 'a' musi spełniać warunek:", answers: ["1 &le; a &lt; 10", "0 &lt; a &lt; 10", "1 &le; a &le; 10", "a jest dowolne"], correctIndex: 0, explanation: "W notacji wykładniczej 'a' musi być w przedziale od 1 włącznie do 10 otwartego, czyli jedna cyfra różna od zera przed przecinkiem.", hint: "1,25 to dobra liczba, 0,12 to zła liczba. Jaki jest przedział?", learningNote: "Liczba przed 10 musi składać się z jednej cyfry znaczącej przed przecinkiem (np. 4,5; 9,99; 1,0)." },
+    { id: 56, category: "Potęgi i notacja", difficulty: "medium", question: "Liczba 340 000 zapisana w notacji wykładniczej to:", answers: ["34 &middot; 10<sup>4</sup>", "3.4 &middot; 10<sup>5</sup>", "0.34 &middot; 10<sup>6</sup>", "3.4 &middot; 10<sup>4</sup>"], correctIndex: 1, explanation: "Przesuwamy przecinek o 5 miejsc w lewo, aby otrzymać liczbę 3,4 (która mieści się w przedziale [1;10)). Zatem mnożymy przez 10<sup>5</sup>.", hint: "Zrób z tej liczby ułamek zaczynający się od cyfry 3, i policz o ile miejsc przesunąłeś przecinek.", learningNote: "Liczba miejsc przesunięcia to potęga dziesiątki." },
+    { id: 57, category: "Potęgi i notacja", difficulty: "medium", question: "Liczba 0,00052 w notacji wykładniczej to:", answers: ["5.2 &middot; 10<sup>-3</sup>", "5.2 &middot; 10<sup>-4</sup>", "52 &middot; 10<sup>-5</sup>", "0.52 &middot; 10<sup>-3</sup>"], correctIndex: 1, explanation: "Przesuwamy przecinek w prawo o 4 miejsca, aby uzyskać 5,2. W stronę ułamków używamy potęg ujemnych. Zatem 5.2 * 10<sup>-4</sup>.", hint: "Przesunięcie w prawo (małe liczby) daje ujemną potęgę dziesiątki.", learningNote: "Małe ułamki = minus w wykładniku." },
+    { id: 58, category: "Potęgi i notacja", difficulty: "hard", question: "Wynik działania (2 &middot; 10<sup>4</sup>) &middot; (3 &middot; 10<sup>5</sup>) to:", answers: ["6 &middot; 10<sup>20</sup>", "5 &middot; 10<sup>9</sup>", "6 &middot; 10<sup>9</sup>", "6 &middot; 10<sup>-1</sup>"], correctIndex: 2, explanation: "Mnożymy osobno liczby: 2 * 3 = 6. Mnożymy potęgi: 10<sup>4</sup> * 10<sup>5</sup> = 10<sup>9</sup>.", hint: "Pomnóż osobno współczynniki i osobno potęgi.", learningNote: "To własność mnożenia (przemienność i łączność)." },
+
+    // --- Pierwiastki ---
+    { id: 59, category: "Pierwiastki", difficulty: "easy", question: "Wartość &radic;81 wynosi:", answers: ["-9", "9", "9 lub -9", "40.5"], correctIndex: 1, explanation: "Pierwiastek kwadratowy arytmetyczny ZAWSZE jest liczbą nieujemną. &radic;81 to po prostu 9.", hint: "Symbol &radic; oznacza pierwiastek arytmetyczny (dodatni).", learningNote: "Nie myl symbolu &radic;a z równaniem x^2 = 81, które ma dwa rozwiązania (-9 i 9)." },
+    { id: 60, category: "Pierwiastki", difficulty: "medium", question: "Wyrażenie &radic;12 można uprościć do postaci:", answers: ["2&radic;3", "3&radic;2", "4&radic;3", "6"], correctIndex: 0, explanation: "&radic;12 = &radic;(4 * 3) = &radic;4 * &radic;3 = 2&radic;3.", hint: "Rozłóż 12 na iloczyn w którym jedna z liczb to idealny kwadrat (np. 4).", learningNote: "Wciąganie i wyciąganie czynnika przed znak pierwiastka to podstawa." },
+    { id: 61, category: "Pierwiastki", difficulty: "hard", question: "Suma &radic;2 + &radic;8 wynosi:", answers: ["&radic;10", "3&radic;2", "2&radic;10", "4"], correctIndex: 1, explanation: "Nie wolno dodawać liczb pod pierwiastkami! &radic;8 to 2&radic;2. Mamy zatem &radic;2 + 2&radic;2 = 3&radic;2.", hint: "Uprość &radic;8 wyciągając czynnik przed pierwiastek.", learningNote: "Pierwiastki dodajemy jak iksy - tylko gdy podstawa jest ta sama." },
+    { id: 62, category: "Pierwiastki", difficulty: "medium", question: "Wartość <sup>3</sup>&radic;(-8) wynosi:", answers: ["2", "-2", "Nie istnieje", "8"], correctIndex: 1, explanation: "Pierwiastek stopnia nieparzystego (trzeciego) z liczby ujemnej istnieje! (-2) * (-2) * (-2) = -8.", hint: "Jaka liczba pomnożona przez siebie trzy razy da -8?", learningNote: "Pierwiastek sześcienny z liczby ujemnej jest liczbą ujemną." },
+    { id: 63, category: "Pierwiastki", difficulty: "hard", question: "Wynik mnożenia &radic;3 &middot; &radic;12 to:", answers: ["&radic;15", "6", "9", "&radic;9"], correctIndex: 1, explanation: "Mnożenie pod jednym pierwiastkiem: &radic;(3 * 12) = &radic;36 = 6.", hint: "Przy mnożeniu pierwiastków tego samego stopnia można wciągnąć wszystko pod jeden daszek.", learningNote: "Wzór: &radic;a * &radic;b = &radic;(a*b) dla a,b > 0." },
+    { id: 64, category: "Pierwiastki", difficulty: "medium", question: "Usunięcie niewymierności z ułamka 1/&radic;2 da wynik:", answers: ["2/&radic;2", "1", "&radic;2 / 2", "&radic;2"], correctIndex: 2, explanation: "Mnożymy licznik i mianownik przez &radic;2. W liczniku mamy 1*&radic;2, w mianowniku &radic;2*&radic;2 = 2.", hint: "Pomnóż ułamek przez &radic;2/&radic;2 (czyli przez 1).", learningNote: "Usuwanie niewymierności z mianownika ułatwia dodawanie ułamków." },
+    { id: 65, category: "Pierwiastki", difficulty: "hard", question: "Aby usunąć niewymierność z ułamka 1 / (&radic;3 - 1), należy licznik i mianownik pomnożyć przez:", answers: ["&radic;3", "&radic;3 - 1", "&radic;3 + 1", "3"], correctIndex: 2, explanation: "Korzystamy ze wzoru skróconego mnożenia (a-b)(a+b) = a^2 - b^2. Mnożymy przez 'sprzężenie', czyli zmianę znaku w środku.", hint: "Użyj wzoru różnicy kwadratów, by pozbyć się pierwiastka z mianownika.", learningNote: "Mnożenie przez tzw. sprzężenie to uniwersalny trik w mianownikach typu a+b." },
+    { id: 66, category: "Pierwiastki", difficulty: "hard", question: "Ile wynosi &radic;((-5)<sup>2</sup>)?", answers: ["-5", "5", "25", "Brak rozwiązania"], correctIndex: 1, explanation: "Pierwiastek arytmetyczny jest zawsze nieujemny. Z definicji: &radic;(x^2) = |x|. |(-5)| = 5.", hint: "Najpierw podnieś -5 do kwadratu, a dopiero z wyniku wyciągnij pierwiastek.", learningNote: "To jest najczęstszy błąd! &radic;(x^2) NIE ZAWSZE równa się x. Zawsze równa się |x|." },
+    
+    // Potęgi o wykładniku wymiernym
+    { id: 67, category: "Pierwiastki", difficulty: "medium", question: "Wyrażenie 8<sup>1/3</sup> to inaczej:", answers: ["8/3", "<sup>3</sup>&radic;8", "1/24", "1/(8<sup>3</sup>)"], correctIndex: 1, explanation: "Ułamek w potędze oznacza pierwiastek. Mianownik ułamka staje się stopniem pierwiastka.", hint: "Potęga ułamkowa = pierwiastek.", learningNote: "Wzór: a^(1/n) = n-ty pierwiastek z a." },
+    { id: 68, category: "Pierwiastki", difficulty: "medium", question: "Wartość wyrażenia 9<sup>1/2</sup> wynosi:", answers: ["4.5", "1/81", "3", "-3"], correctIndex: 2, explanation: "Potęga 1/2 to po prostu pierwiastek kwadratowy. &radic;9 = 3.", hint: "Potęga do jednej drugiej to klasyczny pierwiastek.", learningNote: "a^(1/2) = &radic;a." },
+    { id: 69, category: "Pierwiastki", difficulty: "hard", question: "Oblicz 16<sup>3/4</sup>", answers: ["12", "8", "64", "4"], correctIndex: 1, explanation: "Najpierw wyciągnijmy pierwiastek 4. stopnia z 16 (to jest 2), a potem do potęgi 3 (2^3 = 8).", hint: "Mianownik to pierwiastek, licznik to potęga. Co zrobisz pierwsze?", learningNote: "a^(m/n) = (n-ty pierwiastek z a)^m." },
+    { id: 70, category: "Pierwiastki", difficulty: "hard", question: "Liczba 4<sup>-1/2</sup> to inaczej:", answers: ["-2", "-1/2", "1/2", "2"], correctIndex: 2, explanation: "Minus odwraca (więc mamy 1/4 do potęgi 1/2). Potęga 1/2 to pierwiastek. Pierwiastek z 1/4 to 1/2.", hint: "Rozwiąż to w 2 krokach: 1. Co robi minus? 2. Co robi 1/2?", learningNote: "Kolejność: ujemny wykładnik odwraca, ułamkowy pierwiastkuje." },
+    
+    // --- Logarytmy ---
+    { id: 71, category: "Logarytmy", difficulty: "medium", question: "Wartość wyrażenia log<sub>2</sub>8 wynosi:", answers: ["4", "16", "3", "6"], correctIndex: 2, explanation: "Pytamy się: 2 do jakiej potęgi da 8? 2^3 = 8. Zatem logarytm wynosi 3.", hint: "Logarytm to szukanie potęgi. 2 do potęgi (?) = 8.", learningNote: "Definicja logarytmu: log_a b = c &hArr; a^c = b." },
+    { id: 72, category: "Logarytmy", difficulty: "medium", question: "log<sub>3</sub>1 wynosi:", answers: ["0", "1", "3", "Brak rozwiązania"], correctIndex: 0, explanation: "3 do potęgi 0 daje 1. Logarytm z jedynki przy dowolnej (dozwolonej) podstawie wynosi 0.", hint: "Jaka potęga robi z każdej liczby jedynkę?", learningNote: "log_a 1 = 0 dla każdego a>0 i a!=1." },
+    { id: 73, category: "Logarytmy", difficulty: "hard", question: "Wynik działania log<sub>2</sub>4 + log<sub>2</sub>8 wynosi:", answers: ["log<sub>2</sub>12", "log<sub>2</sub>32", "log<sub>4</sub>32", "5"], correctIndex: 1, explanation: "Wzór: log_a(x) + log_a(y) = log_a(x * y). log_2(4 * 8) = log_2(32). Alternatywnie: 2 + 3 = 5, co jest równe log_2(32).", hint: "Dodawanie logarytmów (o tej samej podstawie) to logarytm z iloczynu.", learningNote: "Suma logarytmów zamienia się na logarytm z mnożenia!" },
+    { id: 74, category: "Logarytmy", difficulty: "hard", question: "Wartość wyrażenia 2log<sub>3</sub>3 wynosi:", answers: ["2", "6", "9", "1"], correctIndex: 0, explanation: "log_3 3 to 1. Zatem 2 * 1 = 2.", hint: "Zacznij od obliczenia samego logarytmu.", learningNote: "log_a a = 1." },
+    { id: 75, category: "Logarytmy", difficulty: "hard", question: "Liczba log<sub>10</sub>100 wynosi:", answers: ["10", "2", "100", "0.1"], correctIndex: 1, explanation: "10 do potęgi 2 to 100. Czasem podstawa 10 jest pomijana (log 100).", hint: "Do jakiej potęgi podnieść 10, by dostać 100?", learningNote: "Logarytm bez podstawy log(x) to tzw. logarytm dziesiętny." },
+    { id: 76, category: "Logarytmy", difficulty: "hard", question: "Liczba log<sub>2</sub>(1/4) wynosi:", answers: ["2", "-2", "1/2", "-1/2"], correctIndex: 1, explanation: "2 do potęgi (-2) daje odwrotność 4, czyli 1/4. Zatem wynik to -2.", hint: "Zastanów się nad potęgą ujemną. Jak z 2 zrobić 4, a potem odwrócić?", learningNote: "Jeśli argument logarytmu jest mniejszy od 1, wynik często jest ujemny." },
+    { id: 77, category: "Logarytmy", difficulty: "medium", question: "Z def. logarytmu log<sub>a</sub>b, podstawa 'a' musi być:", answers: ["Większa od 0 i różna od 1", "Większa od 0", "Dowolną liczbą", "Większa od 1"], correctIndex: 0, explanation: "Z definicji w szkole, podstawa logarytmu a > 0 oraz a &ne; 1. Z kolei argument b > 0.", hint: "Dlaczego a nie może być 1? (1 do dowolnej potęgi daje 1).", learningNote: "Założenia to połowa sukcesu w równaniach logarytmicznych." },
+    { id: 78, category: "Logarytmy", difficulty: "hard", question: "Różnica log<sub>5</sub>100 - log<sub>5</sub>4 wynosi:", answers: ["log<sub>5</sub>96", "log<sub>5</sub>400", "2", "25"], correctIndex: 2, explanation: "Różnica logarytmów to logarytm z ilorazu: log_5(100/4) = log_5(25) = 2.", hint: "Odejmowanie logarytmów to logarytm z dzielenia.", learningNote: "Wzór: log_a(x) - log_a(y) = log_a(x/y)." },
+    { id: 79, category: "Logarytmy", difficulty: "hard", question: "Liczba 3log<sub>2</sub>x zamieniona za pomocą wzoru to:", answers: ["log<sub>2</sub>(3x)", "log<sub>2</sub>(x+3)", "log<sub>2</sub>(x<sup>3</sup>)", "3 + log<sub>2</sub>x"], correctIndex: 2, explanation: "Liczba przed logarytmem może 'wskoczyć' do argumentu jako potęga.", hint: "Wzór 'na spadochron' działa w obie strony.", learningNote: "Wzór k * log_a(x) = log_a(x^k) jest niezbędny do rozwiązywania równań." },
+    { id: 80, category: "Logarytmy", difficulty: "hard", question: "Jeżeli log x = -1, to x wynosi:", answers: ["10", "-1", "0.1", "0"], correctIndex: 2, explanation: "log bez podstawy to logarytm o podstawie 10. Więc 10^(-1) = x. 10^-1 to 1/10 = 0.1.", hint: "Jakiej podstawy domyślnie używamy, gdy nie ma jej podanej?", learningNote: "Logarytm dziesiętny to skrót 'log'." }
+];
+
+// --- LOGIKA APLIKACJI (STATE MANAGEMENT) ---
+const app = {
+    state: {
+        mode: 'home', // home, study, test, review
+        questionsQueue: [],
+        currentIndex: 0,
+        currentQuestion: null,
+        answeredCorrectly: false,
+        mistakesQueue: [], 
+        hardQuestions: new Set(),
+        sessionMistakes: [], 
+        testAnswers: [],
+        stats: { total: 0, correct: 0, streak: 0, categoryStats: {} }
+    },
+
+    init() {
+        this.resetStats();
+        this.showView('view-home');
+        
+        // Inicjalizacja motywu
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+    },
+
+    showView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo(0, 0);
+    },
+
+    resetStats() {
+        this.state.stats = { total: 0, correct: 0, streak: 0, categoryStats: {} };
+        this.state.sessionMistakes = [];
+        this.state.mistakesQueue = [];
+    },
+
+    startStudy() {
+        this.resetStats();
+        this.state.mode = 'study';
+        
+        // Pobiera całą bazę pytań i miesza kolejność
+        this.state.questionsQueue = [...questionsDB].sort(() => Math.random() - 0.5); 
+        this.state.currentIndex = 0;
+        
+        document.getElementById('quiz-mode-label').innerText = 'Tryb: Nauka';
+        document.getElementById('quiz-streak').classList.remove('hidden');
+        document.getElementById('btn-submit').classList.add('hidden');
+        document.getElementById('btn-hint').classList.remove('hidden');
+        document.getElementById('btn-skip').classList.remove('hidden');
+
+        this.showView('view-quiz');
+        this.loadQuestion();
+    },
+
+    startTest() {
+        this.resetStats();
+        this.state.mode = 'test';
+        
+        const grouped = {};
+        questionsDB.forEach(q => {
+            if(!grouped[q.category]) grouped[q.category] = [];
+            grouped[q.category].push(q);
+        });
+        
+        let pool = [];
+        const cats = Object.keys(grouped);
+        let idx = 0;
+        while(pool.length < 20) {
+            const catArr = grouped[cats[idx % cats.length]];
+            const available = catArr.filter(q => !pool.includes(q));
+            if(available.length > 0) {
+                pool.push(available[Math.floor(Math.random() * available.length)]);
+            }
+            idx++;
+        }
+        
+        this.state.questionsQueue = pool.sort(() => Math.random() - 0.5);
+        this.state.testAnswers = [];
+        this.state.currentIndex = 0;
+
+        document.getElementById('quiz-mode-label').innerText = 'Tryb: Test (20 pytań)';
+        document.getElementById('quiz-streak').classList.add('hidden');
+        document.getElementById('btn-submit').classList.remove('hidden');
+        document.getElementById('btn-hint').classList.add('hidden');
+        document.getElementById('btn-skip').classList.add('hidden');
+
+        this.showView('view-quiz');
+        this.loadQuestion();
+    },
+
+    startReview() {
+        if(this.state.sessionMistakes.length === 0) {
+            alert('Nie masz żadnych błędów z ostatniej sesji! Gratulacje!');
+            return;
+        }
+        this.state.mode = 'review';
+        this.state.questionsQueue = [...this.state.sessionMistakes];
+        this.state.currentIndex = 0;
+        this.state.sessionMistakes = []; 
+        
+        document.getElementById('quiz-mode-label').innerText = 'Tryb: Powtórka błędów';
+        document.getElementById('quiz-streak').classList.remove('hidden');
+        document.getElementById('btn-submit').classList.add('hidden');
+        document.getElementById('btn-hint').classList.remove('hidden');
+        document.getElementById('btn-skip').classList.remove('hidden');
+
+        this.showView('view-quiz');
+        this.loadQuestion();
+    },
+
+    loadQuestion() {
+        if (this.state.currentIndex >= this.state.questionsQueue.length) {
+            if ((this.state.mode === 'study' || this.state.mode === 'review') && this.state.mistakesQueue.length > 0) {
+                this.state.questionsQueue = [...this.state.mistakesQueue];
+                this.state.mistakesQueue = [];
+                this.state.currentIndex = 0;
+            } else {
+                this.endSession();
+                return;
+            }
+        }
+
+        const q = this.state.questionsQueue[this.state.currentIndex];
+        this.state.currentQuestion = q;
+        this.state.answeredCorrectly = false;
+
+        const total = this.state.questionsQueue.length + this.state.mistakesQueue.length;
+        document.getElementById('quiz-progress').innerText = `Pytanie ${this.state.currentIndex + 1} / ${total || 1}`;
+        document.getElementById('progress-fill').style.width = `${((this.state.currentIndex) / total) * 100}%`;
+        
+        // Tworzenie etykiet (tagów) dla kategorii i poziomu trudności
+        const diffLabels = { easy: 'Łatwe', medium: 'Średnie', hard: 'Trudne' };
+        document.getElementById('q-tags').innerHTML = `
+            <span class="tag tag-cat">📚 ${q.category}</span>
+            <span class="tag tag-diff-${q.difficulty}">${diffLabels[q.difficulty]}</span>
+        `;
+        
+        document.getElementById('q-text').innerHTML = q.question;
+        
+        const answersGrid = document.getElementById('q-answers');
+        answersGrid.innerHTML = '';
+        
+        let answersData = q.answers.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex, originalIdx: idx }));
+        answersData.sort(() => Math.random() - 0.5); 
+
+        answersData.forEach(ans => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerHTML = ans.text;
+            
+            if (this.state.mode === 'test') {
+                btn.onclick = () => this.selectTestAnswer(btn, ans);
+            } else {
+                btn.onclick = () => this.checkAnswerStudy(btn, ans);
+            }
+            answersGrid.appendChild(btn);
+        });
+
+        document.getElementById('feedback-panel').style.display = 'none';
+        
+        if(this.state.mode === 'test') {
+            document.getElementById('quiz-controls-pre').classList.remove('hidden');
+            document.getElementById('quiz-controls-post').classList.add('hidden');
+            document.getElementById('btn-submit').disabled = true;
+        } else {
+            document.getElementById('quiz-controls-pre').classList.remove('hidden');
+            document.getElementById('quiz-controls-post').classList.add('hidden');
+        }
+    },
+
+    selectTestAnswer(btnNode, ansData) {
+        document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+        btnNode.classList.add('selected');
+        document.getElementById('btn-submit').disabled = false;
+        btnNode.dataset.selectedData = JSON.stringify(ansData);
+    },
+
+    checkAnswerTest() {
+        const selectedBtn = document.querySelector('.answer-btn.selected');
+        if(!selectedBtn) return;
+        
+        const ansData = JSON.parse(selectedBtn.dataset.selectedData);
+        const isCorrect = ansData.isCorrect;
+        
+        this.state.testAnswers.push({
+            q: this.state.currentQuestion,
+            correct: isCorrect,
+            selectedText: ansData.text
+        });
+
+        const cat = this.state.currentQuestion.category;
+        if(!this.state.stats.categoryStats[cat]) this.state.stats.categoryStats[cat] = { total: 0, correct: 0 };
+        this.state.stats.categoryStats[cat].total++;
+        if(isCorrect) {
+            this.state.stats.correct++;
+            this.state.stats.categoryStats[cat].correct++;
+        } else {
+            this.state.sessionMistakes.push(this.state.currentQuestion);
+        }
+
+        this.state.currentIndex++;
+        this.loadQuestion();
+    },
+
+    checkAnswerStudy(btnNode, ansData) {
+        const isCorrect = ansData.isCorrect;
+        const q = this.state.currentQuestion;
+
+        document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+        
+        document.querySelectorAll('.answer-btn').forEach(b => {
+            if(q.answers[q.correctIndex] === b.innerHTML) {
+                b.classList.add('correct');
+            }
+        });
+
+        const fbPanel = document.getElementById('feedback-panel');
+        fbPanel.style.display = 'block';
+        document.getElementById('feedback-explanation').innerHTML = q.explanation;
+        document.getElementById('feedback-note').innerHTML = "Zapamiętaj: " + q.learningNote;
+
+        if (isCorrect) {
+            btnNode.classList.add('correct');
+            fbPanel.className = 'feedback-panel correct';
+            document.getElementById('feedback-title').innerText = 'Świetnie! Poprawna odpowiedź.';
+            
+            this.state.stats.streak++;
+            document.getElementById('streak-count').innerText = this.state.stats.streak;
+            
+            if(this.state.stats.streak % 5 === 0) {
+                document.getElementById('feedback-title').innerText += ` Seria ${this.state.stats.streak} poprawnych!`;
+            }
+        } else {
+            btnNode.classList.add('incorrect');
+            fbPanel.className = 'feedback-panel incorrect';
+            document.getElementById('feedback-title').innerText = 'Niestety, to nie jest poprawna odpowiedź.';
+            this.state.stats.streak = 0;
+            document.getElementById('streak-count').innerText = '0';
+            
+            this.state.mistakesQueue.push(q);
+            if(!this.state.sessionMistakes.includes(q)) {
+                this.state.sessionMistakes.push(q);
+            }
+        }
+
+        document.getElementById('quiz-controls-pre').classList.add('hidden');
+        document.getElementById('quiz-controls-post').classList.remove('hidden');
+    },
+
+    showHint() {
+        alert("Wskazówka: " + this.state.currentQuestion.hint);
+    },
+
+    skipQuestion() {
+        this.state.mistakesQueue.push(this.state.currentQuestion);
+        this.state.currentIndex++;
+        this.loadQuestion();
+    },
+
+    markHard() {
+        this.state.hardQuestions.add(this.state.currentQuestion.id);
+        alert('Pytanie oznaczone jako trudne. Wróci do Ciebie częściej w przyszłości!');
+    },
+
+    nextQuestion() {
+        this.state.currentIndex++;
+        this.loadQuestion();
+    },
+
+    endSession() {
+        this.showView('view-result');
+        this.renderResults();
+    },
+
+    renderResults() {
+        const total = this.state.mode === 'test' ? this.state.testAnswers.length : (this.state.currentIndex);
+        const correct = this.state.mode === 'test' ? this.state.stats.correct : (total - this.state.sessionMistakes.length);
+        const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+        document.getElementById('res-score').innerText = `${correct} / ${total}`;
+        
+        let desc = "";
+        if(percent >= 90) desc = "Bardzo dobrze! Materiał opanowany na wysokim poziomie.";
+        else if (percent >= 75) desc = "Dobrze! Posiadasz solidne podstawy, ale jest miejsce na poprawę.";
+        else if (percent >= 60) desc = "Nieźle, ale widać pewne luki. Warto jeszcze powtórzyć.";
+        else desc = "Musisz wrócić do nauki podstaw. Skup się na błędnych kategoriach.";
+        
+        document.getElementById('res-grade').innerText = `${percent}% - ${desc}`;
+
+        const catStatsDiv = document.getElementById('res-categories');
+        catStatsDiv.innerHTML = '';
+        
+        let weakestCat = null;
+        let minPerc = 100;
+
+        if (this.state.mode === 'test') {
+            for(const [cat, data] of Object.entries(this.state.stats.categoryStats)) {
+                const catPerc = Math.round((data.correct / data.total) * 100);
+                if (catPerc < minPerc) { minPerc = catPerc; weakestCat = cat; }
+
+                const row = document.createElement('div');
+                row.className = 'stat-row';
+                row.innerHTML = `
+                    <div class="stat-label">${cat}</div>
+                    <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${catPerc}%; ${catPerc<50?'background:var(--incorrect)':catPerc<80?'background:var(--warning)':''}"></div></div>
+                    <div class="stat-value">${catPerc}%</div>
+                `;
+                catStatsDiv.appendChild(row);
+            }
+            
+            if(weakestCat && minPerc < 60) {
+                document.getElementById('res-recommendation').innerText = `Zdecydowanie powinieneś poćwiczyć dział: "${weakestCat}". Masz z niego najwięcej błędów.`;
+            } else {
+                document.getElementById('res-recommendation').innerText = "Wszystkie działy idą Ci równo. Kontynuuj naukę!";
+            }
+        } else {
+            catStatsDiv.innerHTML = '<p>Pełna analiza procentowa po kategoriach jest dostępna po rozwiązaniu testu 20 pytań.</p>';
+            document.getElementById('res-recommendation').innerText = `Liczba błędów do przećwiczenia po tej sesji: ${this.state.sessionMistakes.length}`;
+        }
+
+        const mistakesList = document.getElementById('mistakes-list-content');
+        mistakesList.innerHTML = '';
+        if(this.state.sessionMistakes.length > 0) {
+            document.getElementById('mistakes-container').classList.remove('hidden');
+            this.state.sessionMistakes.forEach(q => {
+                const item = document.createElement('div');
+                item.className = 'mistake-item';
+                item.innerHTML = `
+                    <p style="font-weight:600; margin-bottom: 5px;">Kategoria: ${q.category}</p>
+                    <p style="margin-bottom:10px;">${q.question}</p>
+                    <p style="color:var(--correct); font-weight: bold; margin-bottom: 5px;">Poprawna odpowiedź: ${q.answers[q.correctIndex]}</p>
+                    <p style="font-size: 0.9rem; margin-bottom: 5px;">Wyjaśnienie: ${q.explanation}</p>
+                `;
+                mistakesList.appendChild(item);
+            });
+            document.getElementById('btn-review-mistakes').classList.remove('hidden');
+        } else {
+            document.getElementById('mistakes-container').classList.add('hidden');
+            document.getElementById('btn-review-mistakes').classList.add('hidden');
+        }
+    }
+};
+
+window.onload = () => app.init();
+</script>
+
+</body>
+</html>

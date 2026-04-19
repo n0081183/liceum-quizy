@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biologia: Komórka – Test i Nauka</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-light: #ebf0ff;
+            --primary-dark: #1245b5;
+            --accent: #0e9f6e;
+            --accent-light: #e3fdf2;
+            --warn: #e3a008;
+            --warn-light: #fdf6e3;
+            --danger: #e02424;
+            --danger-light: #fdf2f2;
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --text: #1a202c;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+            --shadow: 0 4px 12px rgba(0,0,0,.1);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,.12);
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+
+        /* ─── HEADER ─── */
+        header {
+            background: linear-gradient(135deg, #1a56db 0%, #0ea5e9 100%);
+            color: #fff;
+            padding: 1rem 1.5rem;
+            position: sticky; top: 0; z-index: 200;
+            box-shadow: var(--shadow);
+        }
+        .header-inner {
+            max-width: 920px; margin: 0 auto;
+            display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+        }
+        .header-title { flex: 1; }
+        .header-title h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; }
+        .header-title p  { font-size: .8rem; opacity: .85; }
+        nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+        .nav-btn {
+            background: rgba(255,255,255,.15);
+            color: #fff; border: 1.5px solid rgba(255,255,255,.35);
+            padding: .45rem 1rem; border-radius: 8px;
+            font-size: .9rem; font-weight: 600; cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,.28); transform: translateY(-1px); }
+        .nav-btn.active { background: #fff; color: var(--primary); border-color: #fff; }
+
+        /* ─── MAIN WRAPPER ─── */
+        main { max-width: 920px; margin: 2rem auto; padding: 0 1rem 4rem; }
+
+        .view { display: none; animation: fadeUp .3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── CARD ─── */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .card-title {
+            font-size: 1.15rem; font-weight: 700;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: .6rem; margin-bottom: 1.1rem;
+        }
+
+        /* ─── HOME ─── */
+        .home-hero {
+            text-align: center; padding: 2rem 1rem 1.5rem;
+            background: linear-gradient(135deg,#ebf0ff,#e0f7ef);
+            border-radius: var(--radius); margin-bottom: 1.5rem;
+        }
+        .home-hero .icon { font-size: 3.5rem; line-height: 1; margin-bottom: .5rem; }
+        .home-hero h2 { font-size: 1.7rem; color: var(--primary); margin-bottom: .4rem; }
+        .home-hero p  { color: var(--text-muted); max-width: 520px; margin: 0 auto 1.5rem; }
+        .btn-row { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+
+        .btn {
+            padding: .7rem 1.5rem; border-radius: 9px; border: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: transform .12s, box-shadow .12s, filter .12s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-accent  { background: var(--accent); color: #fff; }
+        .btn-accent:hover { filter: brightness(1.1); }
+        .btn-ghost   { background: var(--surface); color: var(--primary); border: 2px solid var(--primary); }
+
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1rem;
+        }
+        .feature-card {
+            background: var(--bg); border-radius: var(--radius-sm);
+            padding: 1.1rem; border: 1px solid var(--border);
+        }
+        .feature-card .feat-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+        .feature-card h3 { font-size: 1rem; margin-bottom: .3rem; }
+        .feature-card p  { font-size: .85rem; color: var(--text-muted); }
+
+        /* ─── ACCORDION ─── */
+        .accordion { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: .9rem; overflow: hidden; }
+        .acc-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: .9rem 1.1rem; background: var(--surface);
+            cursor: pointer; font-weight: 600; color: var(--primary);
+            transition: background .15s;
+        }
+        .acc-header:hover { background: var(--primary-light); }
+        .acc-arrow { font-style: normal; transition: transform .25s; }
+        .acc-header.open .acc-arrow { transform: rotate(180deg); }
+        .acc-body {
+            max-height: 0; overflow: hidden;
+            transition: max-height .35s cubic-bezier(.4,0,.2,1);
+            background: #fdfdfe;
+        }
+        .acc-body-inner {
+            padding: 1.1rem; border-top: 1px solid var(--border);
+        }
+        .acc-body-inner p + p { margin-top: .6rem; }
+        .acc-body-inner ul { padding-left: 1.4rem; }
+        .acc-body-inner li { margin-bottom: .4rem; }
+        .acc-body-inner h4 { margin: .8rem 0 .4rem; color: var(--primary); }
+
+        /* callouts */
+        .callout {
+            padding: .9rem 1.1rem; border-radius: 8px; margin: .9rem 0;
+            border-left: 4px solid;
+        }
+        .callout.info  { background: var(--primary-light); border-color: var(--primary); }
+        .callout.warn  { background: var(--warn-light);    border-color: var(--warn); }
+        .callout.ok    { background: var(--accent-light);  border-color: var(--accent); }
+        .callout p:first-child strong { display: block; margin-bottom: .25rem; }
+
+        table { width: 100%; border-collapse: collapse; margin: .9rem 0; font-size: .92rem; }
+        th, td { border: 1px solid var(--border); padding: .6rem .75rem; text-align: left; vertical-align: top; }
+        th { background: var(--bg); font-weight: 700; color: var(--primary); }
+        tr:nth-child(even) td { background: #fafbfd; }
+
+        /* ─── TEST VIEW ─── */
+        .test-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: .75rem; font-size: .88rem; font-weight: 600; color: var(--text-muted);
+        }
+        .score-badge {
+            background: var(--primary-light); color: var(--primary);
+            padding: .2rem .7rem; border-radius: 20px; font-weight: 700;
+        }
+        .progress-track {
+            height: 8px; background: var(--border); border-radius: 4px;
+            overflow: hidden; margin-bottom: 1.5rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #0ea5e9);
+            border-radius: 4px;
+            transition: width .4s ease;
+        }
+
+        .q-category {
+            display: inline-block; font-size: .78rem; font-weight: 700;
+            background: var(--primary-light); color: var(--primary);
+            padding: .2rem .7rem; border-radius: 20px; margin-bottom: .9rem;
+            letter-spacing: .02em; text-transform: uppercase;
+        }
+        .q-text {
+            font-size: 1.15rem; font-weight: 600; line-height: 1.5;
+            margin-bottom: 1.4rem;
+        }
+        .q-number { font-size: .85rem; color: var(--text-muted); margin-bottom: .4rem; }
+
+        .options-grid { display: flex; flex-direction: column; gap: .7rem; }
+        .opt-btn {
+            display: flex; align-items: center; gap: .85rem;
+            background: var(--surface); border: 2px solid var(--border);
+            color: var(--text); padding: .85rem 1.1rem;
+            border-radius: 10px; cursor: pointer; text-align: left;
+            font-size: .97rem; transition: border-color .12s, background .12s, transform .08s;
+            width: 100%;
+        }
+        .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); transform: translateX(3px); }
+        .opt-btn:disabled { cursor: default; }
+        .opt-btn.correct { background: #e8fdf2; border-color: var(--accent); color: #065f46; }
+        .opt-btn.wrong   { background: var(--danger-light); border-color: var(--danger); color: #7f1d1d; }
+        .opt-key {
+            flex-shrink: 0; width: 28px; height: 28px;
+            background: var(--bg); border: 1.5px solid var(--border);
+            border-radius: 6px; display: grid; place-items: center;
+            font-size: .82rem; font-weight: 700; color: var(--text-muted);
+            transition: background .12s, border-color .12s;
+        }
+        .opt-btn:hover:not(:disabled) .opt-key { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .opt-btn.correct .opt-key { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .opt-btn.wrong   .opt-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+        .feedback {
+            margin-top: 1.3rem; padding: 1.1rem 1.3rem;
+            border-radius: 10px; animation: fadeUp .25s ease;
+            display: none;
+        }
+        .feedback.correct { background: #e8fdf2; border: 1px solid #a7f3d0; }
+        .feedback.wrong   { background: var(--danger-light); border: 1px solid #fca5a5; }
+        .feedback h4 { font-size: 1rem; margin-bottom: .35rem; }
+        .feedback p  { font-size: .9rem; margin-bottom: .3rem; }
+        .feedback .correct-ans { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid rgba(0,0,0,.08); }
+
+        .next-wrap { margin-top: 1.3rem; display: flex; justify-content: flex-end; gap: .5rem; display: none; }
+        .hint { font-size: .78rem; color: var(--text-muted); align-self: center; }
+
+        /* ─── RESULT ─── */
+        .result-hero {
+            text-align: center; padding: 2.5rem 1rem;
+            background: linear-gradient(135deg,#ebf0ff,#e0f7ef);
+            border-radius: var(--radius); margin-bottom: 1.25rem;
+        }
+        .result-score-big {
+            font-size: 4.5rem; font-weight: 800;
+            background: linear-gradient(135deg,var(--primary),#0ea5e9);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1;
+        }
+        .result-label { font-size: 1.25rem; font-weight: 600; margin: .5rem 0 .25rem; }
+        .result-sub   { color: var(--text-muted); }
+
+        .cats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .75rem; }
+        .cat-item {
+            padding: .8rem 1rem; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--bg);
+            font-size: .9rem;
+        }
+        .cat-item .cat-name { font-weight: 600; margin-bottom: .2rem; }
+        .cat-item.bad { background: var(--danger-light); border-color: #fca5a5; }
+        .cat-item.bad .cat-name { color: var(--danger); }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c9d0de; border-radius: 3px; }
+
+        @media (max-width: 600px) {
+            .header-inner { flex-direction: column; align-items: flex-start; }
+            .result-score-big { font-size: 3.5rem; }
+            .q-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="header-title">
+            <h1>🔬 Biologia: Komórka</h1>
+            <p>Nauka i test sprawdzający – poziom podstawowy, klasa I LO</p>
+        </div>
+        <nav>
+            <button class="nav-btn active" onclick="showView('home', this)">Strona główna</button>
+            <button class="nav-btn" onclick="showView('learn', this)">📖 Nauka</button>
+            <button class="nav-btn" onclick="initTest(); showView('test', this)">📝 Test</button>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <!-- ═══ HOME ═══ -->
+    <div id="home" class="view active">
+        <div class="home-hero">
+            <div class="icon">🧫</div>
+            <h2>Witaj w module Komórka!</h2>
+            <p>Przygotuj się do sprawdzianu ucząc się z notatek, a potem sprawdź wiedzę w teście z 60-pytaniowej puli.</p>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="showView('learn', document.querySelectorAll('.nav-btn')[1])">📖 Zacznij naukę</button>
+                <button class="btn btn-accent"  onclick="initTest(); showView('test', document.querySelectorAll('.nav-btn')[2])">📝 Rozwiąż test</button>
+            </div>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feat-icon">📚</div>
+                <h3>Baza wiedzy</h3>
+                <p>6 działów materiału z tabelami, schematami i ważnymi pułapkami egzaminacyjnymi.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">🎲</div>
+                <h3>Losowy test</h3>
+                <p>Aplikacja losuje 10 pytań z puli 60. Każde uruchomienie to inne pytania i inna kolejność odpowiedzi.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">💡</div>
+                <h3>Natychmiastowe omówienie</h3>
+                <p>Po każdej odpowiedzi zobaczysz wyjaśnienie – dlaczego coś jest poprawne lub błędne.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feat-icon">⌨️</div>
+                <h3>Skróty klawiszowe</h3>
+                <p>Klawisze <kbd>1</kbd>–<kbd>4</kbd> wybierają odpowiedź, <kbd>Enter</kbd> przechodzi dalej.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ NAUKA ═══ -->
+    <div id="learn" class="view">
+        <div class="card">
+            <div class="card-title">📖 Baza wiedzy – kliknij sekcję, aby rozwinąć</div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    1. Czym jest komórka? Teoria komórkowa
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <p><strong>Komórka</strong> to podstawowa jednostka strukturalna i funkcjonalna każdego organizmu żywego. Zdolna do przeprowadzania wszystkich podstawowych procesów życiowych (oddychanie, odżywianie, rozmnażanie).</p>
+                        <div class="callout info">
+                            <p><strong>Teoria komórkowa (Schleiden, Schwann, Virchow):</strong></p>
+                            <ul>
+                                <li>Wszystkie organizmy zbudowane są z co najmniej jednej komórki.</li>
+                                <li>Komórka jest podstawową jednostką życia.</li>
+                                <li>Nowe komórki powstają wyłącznie przez podział istniejących (<em>Omnis cellula e cellula</em>).</li>
+                            </ul>
+                        </div>
+                        <p>Termin <strong>„komórka"</strong> (ang. <em>cell</em>) jako pierwszy zastosował <strong>Robert Hooke</strong> (1665) obserwując skrawki korka. Pierwsze <em>żywe</em> komórki – bakterie i pierwotniaki – zaobserwował Antoni van Leeuwenhoek.</p>
+                        <p>Organizmy dzielimy na <strong>jednokomórkowe</strong> (bakterie, pantofelek, drożdże, euglena) i <strong>wielokomórkowe</strong> (rośliny, zwierzęta, grzyby kapeluszowe).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    2. Prokarionty i eukarionty
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <table>
+                            <tr><th>Cecha</th><th>Prokariotyczne</th><th>Eukariotyczne</th></tr>
+                            <tr><td>Przykłady</td><td>Bakterie, sinice</td><td>Rośliny, zwierzęta, grzyby, protisty</td></tr>
+                            <tr><td>Jądro komórkowe</td><td><strong>Brak.</strong> DNA leży jako nukleoid (genofor) luźno w cytozolu.</td><td><strong>Obecne.</strong> DNA oddzielone otoczką jądrową z porami.</td></tr>
+                            <tr><td>Organella błoniaste</td><td>Brak (brak mitochondriów, chloroplastów, ER, Golgiego).</td><td>Obecne.</td></tr>
+                            <tr><td>Rybosomy</td><td>70S (mniejsze)</td><td>80S w cytozolu i ER; 70S w mitochondriach i chloroplastach</td></tr>
+                            <tr><td>Ściana komórkowa</td><td>Mureina (peptydoglikan)</td><td>Brak / celuloza (rośliny) / chityna (grzyby)</td></tr>
+                            <tr><td>Dodatkowe DNA</td><td>Plazmidy (małe kółkowe cząsteczki)</td><td>Brak plazmidów</td></tr>
+                        </table>
+                        <div class="callout warn">
+                            <p><strong>Pułapka: sinice (cyjanobakterie)</strong> to prokarionty przeprowadzające fotosyntezę – nie mają chloroplastów, ale zawierają chlorofil w fałdach błony komórkowej (tylakoidach cytoplazmatycznych).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    3. Budowa i funkcje organelli eukariotycznych
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <ul>
+                            <li><strong>Jądro komórkowe:</strong> Zawiera DNA (chromatynę → chromosomy). Podwójna błona (otoczka jądrowa) z porami. Wewnątrz jąderko – tu syntetyzowane jest rRNA i składane podjednostki rybosomów.</li>
+                            <li><strong>Mitochondrium:</strong> „Elektrownia komórki". Dwie błony; wewnętrzna pofałdowana tworzy <em>grzebienie mitochondrialne</em>. Zachodzi tu oddychanie tlenowe → produkcja ATP. Posiada własne DNA (teoria endosymbiozy).</li>
+                            <li><strong>Chloroplasty:</strong> Tylko u roślin i niektórych protistów. Dwie błony + układ tylakoidów (grana). Zachodzi fotosynteza. Posiadają chlorofil. Mają własne DNA (endosymbioza).</li>
+                            <li><strong>Szorstka ER (RER):</strong> Błoniasty system kanalików z rybosomami na powierzchni → synteza białek przeznaczonych do wydzielenia lub wbudowania w błony.</li>
+                            <li><strong>Gładka ER (SER):</strong> Bez rybosomów → synteza lipidów, metabolizm sterydów, detoksykacja (np. w wątrobie).</li>
+                            <li><strong>Aparat Golgiego:</strong> Stos płaskich cystern (diktiosom). „Sortownia komórki" – modyfikuje, pakuje i wysyła białka oraz lipidy.</li>
+                            <li><strong>Rybosomy:</strong> Bez błony. 80S w cytozolu i na RER → synteza białek (translacja).</li>
+                            <li><strong>Wakuola:</strong> Roślinna – jedna duża centralna (tonoplast), utrzymuje turgor. Zwierzęca – małe, tymczasowe.</li>
+                            <li><strong>Lizosomy:</strong> Tylko u zwierząt (i niektórych protistów). Pęcherzyki z enzymami trawiennymi → trawienie wewnątrzkomórkowe (autofagia, fagocytoza).</li>
+                            <li><strong>Cytoszkielet:</strong> Sieć białkowych włókien (mikrotubule, mikrofilamenty aktynowe, filamenty pośrednie) – zapewnia kształt, ruch organelli i podziały.</li>
+                            <li><strong>Centrosom:</strong> U zwierząt; zawiera dwie centriole → organizuje wrzeciono podziałowe.</li>
+                        </ul>
+                        <div class="callout warn">
+                            <p><strong>Pułapka – ile błon?</strong></p>
+                            <ul>
+                                <li><strong>Dwie błony:</strong> jądro komórkowe, mitochondrium, chloroplast.</li>
+                                <li><strong>Jedna błona:</strong> ER, Golgi, lizosomy, wakuole, peroksysomy.</li>
+                                <li><strong>Bez błony:</strong> rybosomy, cytoszkielet, centrosom.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    4. Komórka roślinna vs zwierzęca vs grzybowa
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <table>
+                            <tr><th>Struktura</th><th>Zwierzęca</th><th>Roślinna</th><th>Grzybowa</th></tr>
+                            <tr><td><strong>Ściana komórkowa</strong></td><td>Brak</td><td>Celuloza</td><td>Chityna</td></tr>
+                            <tr><td><strong>Chloroplasty</strong></td><td>Brak</td><td>Obecne</td><td>Brak (heterotrofy!)</td></tr>
+                            <tr><td><strong>Wakuola centralna</strong></td><td>Brak / małe</td><td>Jedna, duża</td><td>Kilka mniejszych</td></tr>
+                            <tr><td><strong>Materiał zapasowy</strong></td><td>Glikogen</td><td>Skrobia</td><td>Glikogen</td></tr>
+                            <tr><td><strong>Centrosom/centriole</strong></td><td>Obecne</td><td>Brak (u wyższych)</td><td>Brak (u wyższych)</td></tr>
+                            <tr><td><strong>Lizosomy</strong></td><td>Obecne</td><td>Brak (funkcję pełni wakuola)</td><td>Brak</td></tr>
+                        </table>
+                        <div class="callout ok">
+                            <p><strong>Grzyby vs zwierzęta:</strong> Obie grupy są <em>cudzożywne</em> (heterotroficzne) i magazynują <em>glikogen</em>. Jednak grzyby mają ścianę z <em>chityny</em>, a zwierzęta – nie.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    5. Błona komórkowa i transport
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <p>Błona komórkowa to <strong>dwuwarstwa fosfolipidów</strong> z osadzonymi białkami (model <em>płynnej mozaiki</em>). Jest <strong>selektywnie przepuszczalna</strong>.</p>
+                        <h4>Rodzaje transportu:</h4>
+                        <table>
+                            <tr><th>Typ</th><th>Kierunek</th><th>ATP?</th><th>Mechanizm / przykład</th></tr>
+                            <tr><td>Dyfuzja prosta</td><td>Zgodnie z gradientem</td><td>Nie</td><td>Bezpośrednio przez lipidy: O₂, CO₂, H₂O (częściowo), alkohol</td></tr>
+                            <tr><td>Dyfuzja ułatwiona</td><td>Zgodnie z gradientem</td><td>Nie</td><td>Białka kanałowe/nośnikowe: glukoza, aminokwasy, jony</td></tr>
+                            <tr><td>Osmoza</td><td>Zgodnie z gradientem wody</td><td>Nie</td><td>Ruch <strong>wody</strong> przez błonę; woda wędruje tam, gdzie wyższe stężenie substancji</td></tr>
+                            <tr><td>Transport aktywny</td><td>Wbrew gradientowi</td><td><strong>Tak</strong></td><td>Pompy białkowe: pompa Na⁺/K⁺, Ca²⁺-ATPaza</td></tr>
+                            <tr><td>Endocytoza</td><td>Do wewnątrz</td><td>Tak</td><td>Fagocytoza (ciała stałe), pinocytoza (płyny), receptor-zależna</td></tr>
+                            <tr><td>Egzocytoza</td><td>Na zewnątrz</td><td>Tak</td><td>Wydzielanie hormonów, neuroprzekaźników; pęcherzyk zlewa się z błoną</td></tr>
+                        </table>
+                        <h4>Roztwory i osmoza:</h4>
+                        <div class="callout info">
+                            <ul>
+                                <li><strong>Izotoniczny:</strong> stężenie = stężenie wewnątrz komórki → brak zmiany objętości.</li>
+                                <li><strong>Hipertoniczny</strong> (za słony): stężenie zewnątrz &gt; wewnątrz → woda ucieka z komórki → komórka zwierzęca się kurczy (<em>plazmoliza</em> u rośliny: błona odstaje od ściany).</li>
+                                <li><strong>Hipotoniczny</strong> (mało soli): stężenie zewnątrz &lt; wewnątrz → woda napływa do komórki → komórka zwierzęca pęcznieje i pęka (<em>hemoliza</em>); roślinna – turgor (ściana zapobiega pęknięciu).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="acc-header" onclick="toggleAcc(this)">
+                    6. Cykl komórkowy – podstawy
+                    <i class="acc-arrow">▼</i>
+                </div>
+                <div class="acc-body">
+                    <div class="acc-body-inner">
+                        <p>Cykl komórkowy to życie komórki od jej powstania do podziału na komórki potomne.</p>
+                        <table>
+                            <tr><th>Etap</th><th>Opis</th></tr>
+                            <tr><td><strong>G₁</strong> (wzrost I)</td><td>Komórka rośnie, syntetyzuje białka, przygotowuje się do replikacji DNA.</td></tr>
+                            <tr><td><strong>S</strong> (synteza)</td><td>Replikacja DNA – ilość materiału genetycznego się podwaja.</td></tr>
+                            <tr><td><strong>G₂</strong> (wzrost II)</td><td>Dalsza synteza białek, kontrola jakości DNA przed podziałem.</td></tr>
+                            <tr><td><strong>Mitoza (M)</strong></td><td>Podział jądra: profaza → metafaza → anafaza → telofaza, a następnie cytokineza (podział cytoplazmy).</td></tr>
+                        </table>
+                        <div class="callout info">
+                            <p><strong>Interfaza</strong> = G₁ + S + G₂ – najdłuższa część cyklu (ok. 90% czasu). Komórka jest aktywna metabolicznie, <em>nie spoczywa</em>!</p>
+                        </div>
+                        <h4>Fazy mitozy:</h4>
+                        <ul>
+                            <li><strong>Profaza:</strong> Kondensacja chromosomów, zanik otoczki jądrowej, tworzenie wrzeciona.</li>
+                            <li><strong>Metafaza:</strong> Chromosomy ustawiają się w płaszczyźnie równikowej (płytka metafazowa).</li>
+                            <li><strong>Anafaza:</strong> Chromatydy siostrzane rozdzielają się i wędrują do przeciwnych biegunów.</li>
+                            <li><strong>Telofaza:</strong> Odbudowa otoczek jądrowych, dekondensacja chromatyny, zanik wrzeciona.</li>
+                        </ul>
+                        <p><strong>Wynik mitozy:</strong> dwie komórki potomne genetycznie identyczne z komórką macierzystą (2n → 2n).</p>
+                        <p><strong>Wynik mejozy</strong> (do zapamiętania jako kontrast): cztery komórki z o połowę mniejszą liczbą chromosomów (2n → 4×n) → gamety.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══ TEST ═══ -->
+    <div id="test" class="view">
+        <div class="card">
+            <div class="test-meta">
+                <span id="q-counter">Pytanie 1 / 10</span>
+                <span class="score-badge" id="score-badge">Punkty: 0</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+            </div>
+            <div class="q-number" id="q-number"></div>
+            <div class="q-category" id="q-cat">Kategoria</div>
+            <div class="q-text" id="q-text">Treść pytania...</div>
+            <div class="options-grid" id="options"></div>
+            <div class="feedback" id="feedback">
+                <h4 id="fb-title"></h4>
+                <p><strong>Wybrałeś:</strong> <span id="fb-chosen"></span></p>
+                <p id="fb-chosen-exp"></p>
+                <div class="correct-ans" id="fb-correct-wrap" style="display:none">
+                    <p><strong>Poprawna odpowiedź:</strong> <span id="fb-correct"></span></p>
+                    <p id="fb-correct-exp"></p>
+                </div>
+            </div>
+            <div class="next-wrap" id="next-wrap">
+                <span class="hint">lub naciśnij Enter</span>
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Następne pytanie →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ WYNIK ═══ -->
+    <div id="result" class="view">
+        <div class="result-hero">
+            <div class="result-score-big" id="res-score">–</div>
+            <div class="result-label" id="res-label">Koniec testu!</div>
+            <div class="result-sub" id="res-sub"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Podsumowanie kategorii</div>
+            <div class="cats-grid" id="cats-grid"></div>
+        </div>
+        <div class="card" style="text-align:center">
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="initTest(); showView('test', document.querySelectorAll('.nav-btn')[2])">🔄 Nowy test (inne pytania)</button>
+                <button class="btn btn-ghost"   onclick="showView('learn', document.querySelectorAll('.nav-btn')[1])">📖 Wróć do nauki</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  BAZA PYTAŃ – 60 unikalnych pytań
+//  Format: [treść, kategoria, [[odpowiedź, wyjaśnienie, poprawna?], ...]]
+// ═══════════════════════════════════════════════════════
+const RAW = [
+// ── PODSTAWY (1–10) ──────────────────────────────────
+["Kto jako pierwszy użył terminu 'komórka' (ang. cell) do opisania struktur obserwowanych w korku?","Podstawy",[
+    ["Robert Hooke","Obserwował cienkie skrawki korka pod mikroskopem (1665) i pustki nazwał komórkami.",true],
+    ["Antoni van Leeuwenhoek","Był pionierem mikroskopii, obserwował żywe komórki, lecz nie ukuł tego terminu.",false],
+    ["Matthias Schleiden","Współtwórca teorii komórkowej; stwierdził, że rośliny złożone są z komórek – dużo później.",false],
+    ["Theodor Schwann","Drugi z twórców teorii komórkowej (dla zwierząt), nie jest odkrywcą terminu.",false]
+]],
+["Zgodnie z klasyczną teorią komórkową, nowe komórki powstają:","Podstawy",[
+    ["Wyłącznie przez podział istniejących komórek","Postulat Virchowa: Omnis cellula e cellula.",true],
+    ["Z materii nieożywionej na drodze samorództwa","Teoria samorództwa została obalona przez Pasteura.",false],
+    ["Tylko z fragmentów wirusów","Wirusy nie tworzą komórek.",false],
+    ["Przez spontaniczne zlanie się cząsteczek organicznych","Brak mechanizmu powstawania komórek de novo.",false]
+]],
+["Wszystkie wymienione elementy są składnikami KAŻDEJ komórki, OPRÓCZ:","Podstawy",[
+    ["Ściany komórkowej","Komórki zwierzęce nie mają ściany komórkowej.",true],
+    ["Błony komórkowej","Każda komórka ma błonę – to warunek konieczny.",false],
+    ["Cytozolu (cytoplazmy)","Każda komórka jest wypełniona środowiskiem płynnym.",false],
+    ["Materiału genetycznego (DNA)","Każda komórka ma instrukcję genetyczną.",false]
+]],
+["Organizmem jednokomórkowym NIE jest:","Podstawy",[
+    ["Drożdże","Drożdże to jednokomórkowe grzyby.",false],
+    ["Bakteria E. coli","Bakterie są jednokomórkowe.",false],
+    ["Pantofelek (Paramecium)","To jednokomórkowy protist.",false],
+    ["Hubiak pospolity (Fomes fomentarius)","To wielokomórkowy grzyb kapeluszowy – zbudowany z licznych strzępek.",true]
+]],
+["Wielkość typowej komórki eukariotycznej najczęściej wyrażamy w:","Podstawy",[
+    ["Mikrometrach (µm)","Większość komórek mieści się w przedziale 10–100 µm.",true],
+    ["Nanometrach (nm)","Nanometry stosuje się do wirusów i dużych cząsteczek białek.",false],
+    ["Milimetrach (mm)","Milimetr to za dużo; komórki są zwykle niewidoczne gołym okiem.",false],
+    ["Pikometrach (pm)","Pikometry to skala atomowa.",false]
+]],
+["Chromatyna znajdująca się w jądrze komórkowym składa się głównie z:","Podstawy",[
+    ["DNA i białek histonowych","Histony tworzą szpule, na które nawinięte jest DNA – budują nukleosomy.",true],
+    ["Wyłącznie z RNA","RNA to cząsteczki robocze, nie budulec chromatyny.",false],
+    ["Fosfolipidów i glikoprotein","To składniki błon, nie chromatyny.",false],
+    ["Celulozy i pektyn","To składniki ścian komórek roślinnych.",false]
+]],
+["Który z poniższych organizmów należy do prokariontów?","Podstawy",[
+    ["Sinica (cyjanobakteria)","Sinice są bakteriami – prokariontami – mimo że prowadzą fotosyntezę.",true],
+    ["Euglena zielona","To jednokomórkowy eukariot (protist).",false],
+    ["Drożdże piekarnicze","To eukariotyczny grzyb jednokomórkowy.",false],
+    ["Pantofelek","To eukariotyczny protist.",false]
+]],
+["Jądro komórkowe od reszty cytoplazmy oddziela:","Podstawy",[
+    ["Otoczka jądrowa (podwójna błona z porami)","Pory kontrolują wymianę białek i RNA między jądrem a cytozolem.",true],
+    ["Ściana komórkowa","Ściana jest zewnętrzną osłoną całej komórki.",false],
+    ["Tonoplast","To błona wakuoli, nie jądra.",false],
+    ["Mezosomy","To fałdy błony bakteryjnej – struktura prokariotyczna.",false]
+]],
+["Teoria endosymbiozy wyjaśnia, że mitochondria i chloroplasty:","Podstawy",[
+    ["Powstały przez wchłonięcie wolnożyjących bakterii przez komórkę przodka eukariontów","Obydwa organella mają własne DNA, 70S rybosomy i podwójną błonę – ślady po symbiotycznej bakterii.",true],
+    ["Zostały syntetyzowane przez aparat Golgiego","Golgi nie produkuje organelli.",false],
+    ["Wyewoluowały przez rozrośnięcie się jądra komórkowego","Jądro i te organella są oddzielnymi liniami ewolucyjnymi.",false],
+    ["Są strukturami wyłącznie eukariotycznych roślin","Mitochondria mają też zwierzęta i grzyby.",false]
+]],
+["Plazmidy, obecne u bakterii, to:","Podstawy",[
+    ["Małe, koliste cząsteczki DNA niezależne od genomu","Mogą zawierać geny oporności na antybiotyki.",true],
+    ["Rodzaj rybosomów 80S","Rybosomy to struktury RNA-białkowe.",false],
+    ["Organella odpowiedzialne za oddychanie","Bakterie nie mają takich organelli błoniastych.",false],
+    ["Materiały zapasowe w postaci wielocukrów","Materiały zapasowe to glikogen lub skrobia.",false]
+]],
+
+// ── PROKARIONTY vs EUKARIONTY (11–18) ──────────────
+["Najważniejszą cechą odróżniającą komórkę prokariotyczną od eukariotycznej jest:","Prokarionty i eukarionty",[
+    ["Brak wyodrębnionego jądra komórkowego u prokariontów","To definicja – prokaria (gr. przed jądrem).",true],
+    ["Obecność ściany komórkowej u prokariontów","Ściana jest też u roślin i grzybów (eukariontów).",false],
+    ["Brak błony komórkowej u prokariontów","Błona komórkowa jest u wszystkich komórek.",false],
+    ["Większy rozmiar komórek prokariontów","Eukarionty są średnio 10× większe.",false]
+]],
+["Materiał genetyczny komórki bakteryjnej to:","Prokarionty i eukarionty",[
+    ["Nukleoid (genofor) – kolisty DNA w cytozolu","Leży luźno bez błony otoczkowej.",true],
+    ["Chromatyna w jądrze","Bakterie nie mają jądra.",false],
+    ["Jąderko","To struktura wewnątrz jądra eukariontów.",false],
+    ["Kapsyd","To białkowa otoczka wirusa.",false]
+]],
+["Do organizmów eukariotycznych zaliczamy:","Prokarionty i eukarionty",[
+    ["Zwierzęta, rośliny, grzyby i protisty","Wszystkie mają jądro komórkowe.",true],
+    ["Bakterie i archeowce","To prokarionty.",false],
+    ["Tylko rośliny i zwierzęta","Pomijasz grzyby i protisty.",false],
+    ["Sinice i bakterie kwasu mlekowego","To prokarionty.",false]
+]],
+["Rybosomy o wartości sedymentacyjnej 70S występują:","Prokarionty i eukarionty",[
+    ["W cytozolu prokariontów oraz w mitochondriach i chloroplastach eukariontów","Wspiera teorię endosymbiozy.",true],
+    ["Wyłącznie u eukariontów w szorstkim ER","Tam są rybosomy 80S.",false],
+    ["Tylko u bakterii Gram-dodatnich","Typ ściany nie wpływa na typ rybosomów.",false],
+    ["W cytoszkielecie roślinnym","Cytoszkielet nie zawiera rybosomów.",false]
+]],
+["Mezosomy u bakterii to:","Prokarionty i eukarionty",[
+    ["Fałdy błony komórkowej pełniące funkcje oddechowe (zamiennik mitochondriów)","Tu zachodzą reakcje łańcucha oddechowego.",true],
+    ["Odpowiednik aparatu Golgiego","Bakterie nie mają Golgiego.",false],
+    ["Małe plazmidy zapasowe","Plazmidy to DNA, nie błony.",false],
+    ["Granule glikogenu","Granule to materiał zapasowy, nie błony.",false]
+]],
+["Którą cechą komórka grzybowa (np. drożdżowa) upodabnia się do komórki zwierzęcej?","Prokarionty i eukarionty",[
+    ["Brakiem chloroplastów i magazynowaniem glikogenu","Obie grupy są cudzożywne i gromadzą glikogen.",true],
+    ["Brakiem ściany komórkowej","Grzyby MAJĄ ścianę z chityny.",false],
+    ["Obecnością dużej centralnej wakuoli","To cecha roślinna.",false],
+    ["Przeprowadzaniem fotosyntezy","Grzyby i zwierzęta to heterotrofy.",false]
+]],
+["Komórka bakterii E. coli ma rybosomy 70S, a komórka wątroby człowieka rybosomy 80S. Antybiotyk X blokuje rybosomy 70S. Co opisuje tę sytuację najlepiej?","Prokarionty i eukarionty",[
+    ["Antybiotyk X może leczyć zakażenie E. coli bez szkody dla komórek ludzkich","Różne typy rybosomów to podstawa selektywności antybiotyków.",true],
+    ["Antybiotyk X jest nieskuteczny, bo bakterie mają mniejsze rybosomy","Mniejszy rozmiar nie oznacza nieczułości – blokada 70S hamuje ich syntezę białek.",false],
+    ["Antybiotyk X zniszczy komórki wątroby, bo działają tu rybosomy 80S","Działa specyficznie na 70S, nie na 80S.",false],
+    ["Rybosomy 70S i 80S mają identyczną strukturę","Różnią się składem podjednostek.",false]
+]],
+["Ściana komórkowa bakterii zbudowana jest z:","Prokarionty i eukarionty",[
+    ["Mureiny (peptydoglikanu)","To unikalny polimer cukrowo-peptydowy bakterii – cel działania penicyliny.",true],
+    ["Chityny","Chityna to ściana grzybów.",false],
+    ["Celulozy","Celuloza to ściana roślin.",false],
+    ["Kwasu hialuronowego","To składnik macierzy pozakomórkowej zwierząt.",false]
+]],
+
+// ── ORGANELLA (19–31) ─────────────────────────────
+["Które organellum nazywamy 'elektrownią komórki' ze względu na produkcję ATP?","Organella",[
+    ["Mitochondrium","Tu zachodzą cykl Krebsa i łańcuch oddechowy – główna fabryka ATP.",true],
+    ["Aparat Golgiego","Modyfikuje i sortuje białka.",false],
+    ["Lizosom","Trawi uszkodzone elementy komórki.",false],
+    ["Siateczka śródplazmatyczna","Uczestniczy w syntezie białek i lipidów.",false]
+]],
+["Gdzie w chloroplaście zachodzi faza jasna (świetlna) fotosyntezy?","Organella",[
+    ["W tylakoidach (błonach wewnętrznych)","Tu znajdują się chlorofile i kompleksy reakcji świetlnych.",true],
+    ["W stromie","Stroma to zrąb płynny – tu odbywa się cykl Calvina (faza ciemna).",false],
+    ["W zewnętrznej błonie chloroplastu","Zewnętrzna błona jest gładka i pełni funkcję graniczną.",false],
+    ["W cytozolu komórki","Fotosynteza zachodzi wyłącznie wewnątrz chloroplastów.",false]
+]],
+["Szorstka siateczka śródplazmatyczna (RER) zawdzięcza swoją nazwę obecności:","Organella",[
+    ["Rybosomów na jej powierzchni","Rybosomy syntetyzują białka, które trafiają do światła ER.",true],
+    ["Lizosomów przyczepionych do błon","Lizosomy to odrębne pęcherzyki.",false],
+    ["Pofałdowanych błon wewnętrznych (grzebieni)","Grzebienie to cecha mitochondrium.",false],
+    ["Porów jądrowych","Pory są w otoczce jądrowej.",false]
+]],
+["Modyfikacja, pakowanie i wysyłanie białek to główna rola:","Organella",[
+    ["Aparatu Golgiego","To sortownia i 'poczta' komórki.",true],
+    ["Jądra komórkowego","Jądro zawiera i odczytuje DNA.",false],
+    ["Wakuoli centralnej","Magazynuje wodę i substancje.",false],
+    ["Gładkiej siateczki śródplazmatycznej","Synteza lipidów i detoksykacja.",false]
+]],
+["Trawieniem uszkodzonych organelli i obcych substancji w komórce zwierzęcej zajmują się:","Organella",[
+    ["Lizosomy","Pęcherzyki z hydrolitycznymi enzymami trawiennymi.",true],
+    ["Rybosomy","Służą do budowy białek.",false],
+    ["Chloroplasty","Przeprowadzają fotosyntezę i nie występują w komórkach zwierzęcych.",false],
+    ["Centrosomy","Organizują wrzeciono podziałowe.",false]
+]],
+["Dwie błony (zewnętrzną i wewnętrzną) posiadają:","Organella",[
+    ["Mitochondrium, chloroplast i jądro komórkowe","Wszystkie trzy są organellami dwubłonowymi.",true],
+    ["Wakuola i lizosom","Mają po jednej błonie.",false],
+    ["Rybosomy i centrosom","Te struktury są bezbłonowe.",false],
+    ["Aparat Golgiego i ER","Mają po jednej błonie.",false]
+]],
+["Pory w otoczce jądrowej służą do:","Organella",[
+    ["Transportu mRNA, białek i rybosomów między jądrem a cytozolem","To komunikacja niezbędna do ekspresji genów.",true],
+    ["Wytwarzania ATP przez jądro","ATP produkują mitochondria.",false],
+    ["Trawienia uszkodzonego DNA","Tym zajmują się enzymy naprawcze, nie pory.",false],
+    ["Przeprowadzania osmozy w jądrze","Osmoza to transport wody przez błonę, nie przez pory.",false]
+]],
+["W jąderku (nucleolus) zachodzi:","Organella",[
+    ["Synteza rRNA i składanie podjednostek rybosomów","Stąd gotowe podjednostki rybosomów trafiają do cytozolu.",true],
+    ["Replikacja DNA","Replikacja zachodzi w całym jądrze w fazie S.",false],
+    ["Synteza ATP","ATP produkują mitochondria.",false],
+    ["Magazynowanie glikogenu","Glikogen jest w cytozolu.",false]
+]],
+["Organella NIEPOSIADAJĄCE żadnej błony lipidowej to:","Organella",[
+    ["Rybosomy i cytoszkielet","Rybosomy (RNA+białko) i cytoszkielet (białka włókienkowe) nie mają błony.",true],
+    ["Mitochondria i jądro","Mają dwie błony.",false],
+    ["Lizosomy i wakuole","Mają jedną błonę.",false],
+    ["Aparat Golgiego i RER","Mają jedną błonę.",false]
+]],
+["Gdzie w komórce eukariotycznej (poza jądrem) znajdziesz własne DNA?","Organella",[
+    ["W mitochondriach i chloroplastach","Oba organella są półautonomiczne – ślad po endosymbiozie.",true],
+    ["W lizosomach","Lizosomy to tylko enzymy trawienne.",false],
+    ["W rybosomach","Rybosomy zawierają rRNA, ale nie genomowy DNA.",false],
+    ["W aparacie Golgiego","Golgi nie zawiera DNA.",false]
+]],
+["Gładka siateczka śródplazmatyczna (SER) odpowiada głównie za:","Organella",[
+    ["Syntezę lipidów i detoksykację","Dużo SER jest w komórkach wątroby i gonadach.",true],
+    ["Syntezę białek wydzielniczych","To zadanie szorstkiej ER (RER).",false],
+    ["Trawienie wewnątrzkomórkowe","To rola lizosomów.",false],
+    ["Produkcję ATP","To rola mitochondriów.",false]
+]],
+["Centrosom z centriolarmi u zwierząt organizuje:","Organella",[
+    ["Wrzeciono podziałowe podczas mitozy i mejozy","Mikrotubule wrzeciona rozdzielają chromosomy.",true],
+    ["Błonę komórkową w miejscu cytokinzy","Cytokineza u zwierząt to furrow, nie centrosom.",false],
+    ["Aparaty Golgiego w miejscu sortowania","Golgi jest autonomiczna.",false],
+    ["Syntezę chlorofilu","Chlorofil to barwnik tylakoidów.",false]
+]],
+["Glikokalieks (otoczka komórkowa) u zwierząt to:","Organella",[
+    ["Warstwa glikoprotein i glikolipidów na zewnętrznej powierzchni błony","Pełni funkcję rozpoznawczą i ochronną.",true],
+    ["Zewnętrzna ściana z chityny","Chityna to ściana grzybów.",false],
+    ["Podwójna błona otaczająca jądro","To otoczka jądrowa.",false],
+    ["Błona tonoplastyczna","To błona wakuoli.",false]
+]],
+
+// ── PORÓWNANIE KOMÓREK (32–41) ───────────────────
+["Ściana komórkowa zbudowana z celulozy charakteryzuje:","Porównanie komórek",[
+    ["Rośliny","Celuloza – włóknisty glukan – to główny składnik ściany roślinnej.",true],
+    ["Grzyby","Grzyby mają chitynę.",false],
+    ["Bakterie","Bakterie mają mureinę (peptydoglikan).",false],
+    ["Zwierzęta","Komórki zwierzęce nie mają ściany.",false]
+]],
+["Chityna buduje ścianę komórkową u:","Porównanie komórek",[
+    ["Grzybów","Chityna to też materiał pancerzyków owadów i skorupiaków.",true],
+    ["Roślin","Rośliny mają celulozę.",false],
+    ["Bakterii","Bakterie mają mureinę.",false],
+    ["Protistów siatkowych","Diatomy mają ściany z krzemionki.",false]
+]],
+["Jedna, duża centralna wakuola spychająca jądro na obwód jest cechą charakterystyczną:","Porównanie komórek",[
+    ["Dojrzałej komórki roślinnej","Mała wakuola rośnie w miarę dojrzewania komórki.",true],
+    ["Komórki zwierzęcej","Zwierzęce mają małe lub nie mają wakuol.",false],
+    ["Komórki bakteryjnej","Bakterie nie mają błoniastych wakuol.",false],
+    ["Komórki grzybowej","Grzyby mają kilka mniejszych wakuol.",false]
+]],
+["Materiałem zapasowym zarówno komórek zwierzęcych, jak i grzybowych jest:","Porównanie komórek",[
+    ["Glikogen","Obie grupy to heterotrofy magazynujące glikogen.",true],
+    ["Skrobia","Skrobia jest rezerwowa u roślin.",false],
+    ["Celuloza","To materiał strukturalny, nie zapasowy.",false],
+    ["Lipidy w chloroplastach","Chloroplasty mają tylko rośliny.",false]
+]],
+["Komórka zwierzęca różni się od roślinnej brakiem:","Porównanie komórek",[
+    ["Ściany komórkowej, chloroplastów i dużej centralnej wakuoli","Trzy kluczowe różnice.",true],
+    ["Jądra i mitochondriów","Obydwa typy mają jądro i mitochondria.",false],
+    ["Rybosomu i błony komórkowej","Oba typy mają rybosomy i błonę.",false],
+    ["Cytozolu i cytoszkieletu","Oba typy mają cytozol i cytoszkielet.",false]
+]],
+["Tonoplast to:","Porównanie komórek",[
+    ["Błona otaczająca wakuolę","Kontroluje transport jonów i metabolitów do wnętrza wakuoli.",true],
+    ["Płyn wewnątrz jądra komórkowego","To nukleoplazma.",false],
+    ["Zewnętrzna błona chloroplastu","Błona zewnętrzna chloroplastu nie ma specjalnej nazwy.",false],
+    ["Barwnik fotosyntetyczny","Barwniki to chlorofil, karotenoidy.",false]
+]],
+["W której komórce NA PEWNO NIE MA mitochondriów?","Porównanie komórek",[
+    ["W komórce bakterii kwasu mlekowego","Bakterie to prokarionty – w ogóle nie mają mitochondriów.",true],
+    ["W komórce grzyba","Grzyby eukariotyczne mają mitochondria.",false],
+    ["W komórce nabłonka człowieka","Komórki ludzkie mają mitochondria.",false],
+    ["W komórce liścia dębu","Rośliny mają mitochondria (i chloroplasty).",false]
+]],
+["Zdolność do fotosyntezy u eukariontów zależy od posiadania:","Porównanie komórek",[
+    ["Chloroplastów","Tylko plastydowce (rośliny, glony) mogą asymilować CO₂ fotosyntetycznie.",true],
+    ["Mitochondriów","Mitochondria służą do oddychania, nie fotosyntezy.",false],
+    ["Ściany komórkowej","Grzyby mają ścianę, lecz nie prowadzą fotosyntezy.",false],
+    ["Dużej centralnej wakuoli","Wakuola nie uczestniczy w fotosyntezie.",false]
+]],
+["Zaznacz poprawne zestawienie 'Organizm - cecha komórki':","Porównanie komórek",[
+    ["Zwierzę – brak ściany komórkowej","Komórki zwierzęce mają tylko błonę – bez ściany.",true],
+    ["Grzyb – ściana z celulozy","Grzyby mają chitynę.",false],
+    ["Roślina – brak chloroplastów","Rośliny mają chloroplasty.",false],
+    ["Bakteria – obecność jądra komórkowego","Bakterie to prokarionty – bez jądra.",false]
+]],
+["Dojrzałe erytrocyty (czerwone krwinki) człowieka są komórkami, które:","Porównanie komórek",[
+    ["Nie mają jądra ani mitochondriów","Tracą je w procesie dojrzewania – całą przestrzeń zajmuje hemoglobina.",true],
+    ["Mają wyjątkowo duże jądro","Jądro zanika w trakcie erytropoezy.",false],
+    ["Zawierają chloroplasty z hemoglobiną","Hemoglobina jest w cytozolu, nie w chloroplastach.",false],
+    ["Posiadają szczególnie rozbudowane lizosomy","Lizosomy są zbędne – krwinka nie trawi pokarmu.",false]
+]],
+["Komórki roślinne wyższych roślin w przeciwieństwie do zwierzęcych nie mają centrosomów. Które stwierdzenie tłumaczy podział komórki roślinnej?","Porównanie komórek",[
+    ["Wrzeciono organizowane jest przez inne struktury mikrotubularne (np. MTOC przy jądrze)","Rośliny mają alternatywne centra organizacji mikrotubul.",true],
+    ["Komórki roślinne w ogóle się nie dzielą","Dzielą się – np. w strefie merystemu.",false],
+    ["Wrzeciono u roślin tworzone jest z aktyny, a nie mikrotubul","Wrzeciono zawsze jest zbudowane z mikrotubul.",false],
+    ["Chromosomy roślinne nie potrzebują wrzeciona – wędrują samodzielnie","Bez wrzeciona podział byłby losowy.",false]
+]],
+
+// ── BŁONA I TRANSPORT (42–52) ─────────────────────
+["Błona komórkowa zbudowana jest głównie z:","Błona i transport",[
+    ["Dwuwarstwy fosfolipidów z osadzonymi białkami (model płynnej mozaiki)","Opisano go w 1972 r. przez Singera i Nicolsona.",true],
+    ["Jednej warstwy lipidów i celulozy","Celuloza jest tylko w ścianie roślinnej.",false],
+    ["Wyłącznie z białek kanałowych","Bez lipidów nie byłoby bariery hydrofobowej.",false],
+    ["Dwuwarstwy białkowej z cholesterolem na zewnątrz","Cholesterol jest wewnątrz dwuwarstwy fosfolipidów, nie na zewnątrz.",false]
+]],
+["Transport bierny przez błonę polega na tym, że substancje przemieszczają się:","Błona i transport",[
+    ["Zgodnie z gradientem stężeń, bez zużycia ATP","Dążenie do wyrównania stężeń to naturalna tendencja.",true],
+    ["Wbrew gradientowi stężeń z użyciem ATP","To opis transportu aktywnego.",false],
+    ["Wyłącznie przez endocytozę","Endocytoza to oddzielny mechanizm.",false],
+    ["Tylko wewnątrz organelli","Transport bierny zachodzi przez błonę komórkową.",false]
+]],
+["Swobodne przenikanie O₂ i CO₂ przez dwuwarstwę lipidową to przykład:","Błona i transport",[
+    ["Dyfuzji prostej","Małe, niepolarne cząsteczki dyfundują bezpośrednio przez lipidy.",true],
+    ["Dyfuzji ułatwionej","Tej potrzebują np. glukoza i aminokwasy.",false],
+    ["Transportu aktywnego","Gazy nie wymagają energii ATP.",false],
+    ["Egzocytozy","To transport pęcherzykowy dużych struktur na zewnątrz.",false]
+]],
+["Transport dużych cząsteczek z wnętrza komórki na zewnątrz za pomocą pęcherzyków to:","Błona i transport",[
+    ["Egzocytoza","Pęcherzyk zlewa się z błoną komórkową i uwalnia zawartość.",true],
+    ["Endocytoza","To pochłanianie substancji do wnętrza.",false],
+    ["Plazmoliza","To kurczenie protoplastu w środowisku hipertonicznym.",false],
+    ["Osmoza","To ruch wody przez błonę.",false]
+]],
+["Pompa sodowo-potasowa jest klasycznym przykładem:","Błona i transport",[
+    ["Transportu aktywnego","Przepompowuje Na⁺ i K⁺ wbrew gradientom stężeń zużywając ATP.",true],
+    ["Osmozy","Pompa nie transportuje wody.",false],
+    ["Dyfuzji ułatwionej","Dyfuzja nie zużywa ATP.",false],
+    ["Fagocytozy","Fagocytoza to połykanie cząstek stałych.",false]
+]],
+["Gdy stężenie roztworu na zewnątrz komórki jest wyższe niż wewnątrz, mówimy, że komórka jest w roztworze:","Błona i transport",[
+    ["Hipertonicznym","Hiper- (ponad) – wyższe stężenie na zewnątrz powoduje odpływ wody z komórki.",true],
+    ["Hipotonicznym","Hipotoniczny ma mniejsze stężenie niż komórka.",false],
+    ["Izotonicznym","Izotoniczny – brak ruchu netto wody.",false],
+    ["Obojętnym","Nie ma takiej kategorii w kontekście osmozy.",false]
+]],
+["Komórka zwierzęca umieszczona w wodzie destylowanej (środowisko silnie hipotoniczne):","Błona i transport",[
+    ["Pobierze wodę, spęcznieje i pęknie (hemoliza)","Woda napływa tam, gdzie wyższe stężenie soli (wnętrze komórki), brak ściany nie chroni.",true],
+    ["Skurczy się i odda wodę","To zachowanie w roztworze hipertonicznym.",false],
+    ["Nie zmieni objętości","Osmoza natychmiast zadziała.",false],
+    ["Wytworzy ścianę i przetrwa","Komórki zwierzęce nie mogą wytworzyć ściany.",false]
+]],
+["Plazmoliza komórki roślinnej polega na:","Błona i transport",[
+    ["Odstawaniu błony komórkowej od ściany wskutek utraty wody","Zachodzi w roztworze hipertonicznym.",true],
+    ["Pęknięciu ściany komórkowej pod ciśnieniem turgoru","To nie jest plazmoliza.",false],
+    ["Zlewaniu się wakuol w jedną dużą","To naturalny wzrost komórki.",false],
+    ["Rozpuszczeniu celulozy przez enzymy","Celulazy mogą rozkładać celulozę, ale to nie plazmoliza.",false]
+]],
+["W osmozie przez błonę biologiczną przemieszcza się:","Błona i transport",[
+    ["Woda (rozpuszczalnik)","Woda wędruje do miejsca o wyższym stężeniu substancji rozpuszczonej.",true],
+    ["Glukoza","Glukoza potrzebuje białek przenośnikowych (dyfuzja ułatwiona).",false],
+    ["Tylko jony sodu","Jony wymagają kanałów lub pomp.",false],
+    ["Substancja rozpuszczona zgodnie z gradientem","To dyfuzja, a nie osmoza.",false]
+]],
+["Fagocytoza różni się od pinocytozy tym, że:","Błona i transport",[
+    ["Fagocytoza pochłania duże cząstki stałe, pinocytoza – krople płynu","Obie to formy endocytozy.",true],
+    ["Fagocytoza wymaga ATP, pinocytoza przebiega bez energii","Obie wymagają energii.",false],
+    ["Pinocytoza zachodzi u roślin, fagocytoza u zwierząt","Fagocytoza jest głównie u zwierząt, pinocytoza u różnych typów.",false],
+    ["Fagocytoza pochłania DNA, pinocytoza – tylko białka","Brak takich ograniczeń.",false]
+]],
+["Co się dzieje z błoną pęcherzyka podczas egzocytozy?","Błona i transport",[
+    ["Zlewa się z błoną komórkową, zwiększając jej powierzchnię","Błona jest odzyskiwana – utrzymuje stałość objętości komórki.",true],
+    ["Ulega trawieniu przez lizosomy","Błona pęcherzyka jest recyclingowana, nie trawiona.",false],
+    ["Wraca do jądra","Nie ma mechanizmu zwrotu do jądra.",false],
+    ["Przekształca się w rybosom","To niemożliwe – rybosomy to RNA i białko.",false]
+]],
+
+// ── CYKL KOMÓRKOWY (53–60) ───────────────────────
+["Najdłuższym etapem cyklu komórkowego, w którym komórka rośnie i przygotowuje się do podziału, jest:","Cykl komórkowy",[
+    ["Interfaza (G₁ + S + G₂)","Obejmuje ~90% czasu cyklu – komórka jest metabolicznie aktywna.",true],
+    ["Mitoza (faza M)","Mitoza trwa stosunkowo krótko.",false],
+    ["Mejoza","To specjalizowany podział prowadzący do gamet, nie standardowy etap cyklu.",false],
+    ["Cytokineza","To krótkie rozdzielenie cytoplazmy po mitozie.",false]
+]],
+["Podczas fazy S (syntezy) interfazy zachodzi:","Cykl komórkowy",[
+    ["Podwojenie ilości DNA – replikacja","Każda nić DNA służy jako matryca.",true],
+    ["Rozpad otoczki jądrowej","To profaza.",false],
+    ["Podział cytoplazmy","To cytokineza.",false],
+    ["Ustawienie chromosomów w płaszczyźnie równikowej","To metafaza.",false]
+]],
+["Wynikiem podziału mitotycznego komórki ludzkiej (2n=46) są:","Cykl komórkowy",[
+    ["Dwie komórki z 46 chromosomami, genetycznie identyczne z macierzystą","Mitoza zachowuje liczbę chromosomów i informację genetyczną.",true],
+    ["Cztery komórki z 23 chromosomami","To wynik mejozy.",false],
+    ["Dwie komórki z różnym DNA","Mitoza jest precyzyjnym kopiowaniem.",false],
+    ["Jedna komórka powiększona i jedna mała","Podział mitotyczny daje dwie równorzędne komórki.",false]
+]],
+["W metafazie mitozy chromosomy:","Cykl komórkowy",[
+    ["Ustawiają się w płaszczyźnie równikowej (płytka metafazowa)","To moment najlepszy do badania chromosomów – są zwarte.",true],
+    ["Kondensują po raz pierwszy","To profaza.",false],
+    ["Wędrują do biegunów komórki","To anafaza.",false],
+    ["Dekondensują tworząc chromatynę","To telofaza.",false]
+]],
+["Głównym celem mitozy u organizmów wielokomórkowych jest:","Cykl komórkowy",[
+    ["Wzrost organizmu i regeneracja tkanek","Komórki somatyczne rozmnażają się przez mitozę.",true],
+    ["Wytwarzanie gamet","Do tego służy mejoza.",false],
+    ["Zwiększenie różnorodności genetycznej","Mitoza tworzy klony.",false],
+    ["Zmniejszenie liczby chromosomów","Liczba chromosomów w mitozie jest zachowana.",false]
+]],
+["Komórka naskórka królika ma 44 chromosomy. Ile chromosomów będzie mieć komórka potomna po prawidłowej mitozie?","Cykl komórkowy",[
+    ["44","Mitoza 2n → 2n; liczba chromosomów jest zachowana.",true],
+    ["22","To liczba po mejozie.",false],
+    ["88","Tyle jest chromatyd przed anafazą, ale po mitozie chromosomy wracają do 44.",false],
+    ["11","Ta liczba nie ma tu żadnego uzasadnienia.",false]
+]],
+["Cytokineza u komórek zwierzęcych przebiega przez:","Cykl komórkowy",[
+    ["Wciśnięcie się błony (pierścień kurczący z aktyny i miozyny)","Tworzy bruzdę podziałową.",true],
+    ["Budowę płytki komórkowej ze pęcherzyków Golgiego","To sposób roślin.",false],
+    ["Pęknięcie ściany komórkowej","Zwierzęta nie mają ściany.",false],
+    ["Rozpuszczenie błony komórkowej","Błona nie rozpuszcza się.",false]
+]],
+["Mejoza różni się od mitozy tym, że:","Cykl komórkowy",[
+    ["Prowadzi do powstania czterech komórek potomnych z zredukowaną (n) liczbą chromosomów","Kluczowe dla produkcji gamet.",true],
+    ["Zachodzi w komórkach somatycznych wszystkich tkanek","Mejoza odbywa się tylko w gonadach.",false],
+    ["Daje dwie identyczne komórki potomne","To mitoza.",false],
+    ["Nie obejmuje replikacji DNA","Replikacja DNA zachodzi przed mejozy (w fazie S).",false]
+]]
+];
+
+// ─── Parsowanie pytań ───────────────────────────
+const questions = RAW.map((r, i) => ({
+    id: i + 1,
+    text: r[0],
+    cat: r[1],
+    options: r[2].map(o => ({ text: o[0], exp: o[1], ok: o[2] }))
+}));
+
+// ─── Stan aplikacji ─────────────────────────────
+let state = {
+    pool: [],
+    idx: 0,
+    score: 0,
+    wrongCats: {},
+    catResults: {},
+    answered: false
+};
+
+// ─── Nawigacja ──────────────────────────────────
+function showView(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleAcc(header) {
+    const body = header.nextElementSibling;
+    const isOpen = body.style.maxHeight && body.style.maxHeight !== '0px';
+    // Close all
+    document.querySelectorAll('.acc-body').forEach(b => b.style.maxHeight = null);
+    document.querySelectorAll('.acc-header').forEach(h => h.classList.remove('open'));
+    if (!isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        header.classList.add('open');
+    }
+}
+
+// ─── Test – inicjalizacja ───────────────────────
+function initTest() {
+    const shuffled = [...questions].sort(() => Math.random() - .5);
+    state.pool = shuffled.slice(0, 10).map(q => ({
+        ...q,
+        options: [...q.options].sort(() => Math.random() - .5)
+    }));
+    state.idx = 0;
+    state.score = 0;
+    state.wrongCats = {};
+    state.catResults = {};
+    state.answered = false;
+    renderQ();
+}
+
+function renderQ() {
+    state.answered = false;
+    const q = state.pool[state.idx];
+    const n = state.idx + 1;
+    const total = 10;
+    const labels = ['A', 'B', 'C', 'D'];
+
+    document.getElementById('q-counter').textContent = `Pytanie ${n} / ${total}`;
+    document.getElementById('score-badge').textContent = `Punkty: ${state.score}`;
+    document.getElementById('progress-fill').style.width = `${((n - 1) / total) * 100}%`;
+    document.getElementById('q-number').textContent = `#${q.id} z 60`;
+    document.getElementById('q-cat').textContent = q.cat;
+    document.getElementById('q-text').textContent = q.text;
+
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-key">${labels[i]}</span>${opt.text}`;
+        btn.dataset.idx = i;
+        btn.onclick = () => handleAnswer(i);
+        opts.appendChild(btn);
+    });
+
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('fb-correct-wrap').style.display = 'none';
+    const nw = document.getElementById('next-wrap');
+    nw.style.display = 'none';
+    document.getElementById('next-btn').textContent = n === 10 ? 'Pokaż wynik →' : 'Następne pytanie →';
+}
+
+function handleAnswer(optIdx) {
+    if (state.answered) return;
+    state.answered = true;
+
+    const q = state.pool[state.idx];
+    const chosen = q.options[optIdx];
+    const correct = q.options.find(o => o.ok);
+    const labels = ['A','B','C','D'];
+
+    document.querySelectorAll('.opt-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (q.options[i].ok)     btn.classList.add('correct');
+        if (i === optIdx && !q.options[i].ok) btn.classList.add('wrong');
+    });
+
+    const fb = document.getElementById('feedback');
+    const isOk = chosen.ok;
+
+    if (isOk) {
+        state.score++;
+    } else {
+        state.wrongCats[q.cat] = (state.wrongCats[q.cat] || 0) + 1;
+    }
+
+    state.catResults[q.cat] = state.catResults[q.cat] || { ok: 0, total: 0 };
+    state.catResults[q.cat].total++;
+    if (isOk) state.catResults[q.cat].ok++;
+
+    fb.className = 'feedback ' + (isOk ? 'correct' : 'wrong');
+    document.getElementById('fb-title').textContent = isOk ? '✅ Poprawna odpowiedź!' : '❌ Błędna odpowiedź';
+    document.getElementById('fb-chosen').textContent = chosen.text;
+    document.getElementById('fb-chosen-exp').textContent = chosen.exp;
+
+    if (!isOk) {
+        document.getElementById('fb-correct-wrap').style.display = 'block';
+        document.getElementById('fb-correct').textContent = correct.text;
+        document.getElementById('fb-correct-exp').textContent = correct.exp;
+    }
+
+    fb.style.display = 'block';
+    document.getElementById('score-badge').textContent = `Punkty: ${state.score}`;
+    document.getElementById('progress-fill').style.width = `${(state.idx + 1) / 10 * 100}%`;
+    document.getElementById('next-wrap').style.display = 'flex';
+}
+
+function nextQuestion() {
+    state.idx++;
+    if (state.idx >= 10) showResult();
+    else renderQ();
+}
+
+function showResult() {
+    const pct = state.score * 10;
+    document.getElementById('res-score').textContent = `${state.score}/10`;
+
+    let label, sub;
+    if (pct >= 90) { label = 'Znakomicie! 🎉'; sub = 'Jesteś gotowy na sprawdzian.'; }
+    else if (pct >= 70) { label = 'Dobrze! 👍'; sub = 'Solidna wiedza. Zajrzyj do słabszych kategorii.'; }
+    else if (pct >= 50) { label = 'Przeciętnie 😐'; sub = 'Powtórz materiał z sekcji Nauka.'; }
+    else { label = 'Musisz poćwiczyć 📚'; sub = 'Zalecamy dokładne przejście modułu Nauka.'; }
+
+    document.getElementById('res-label').textContent = label;
+    document.getElementById('res-sub').textContent = sub;
+
+    const grid = document.getElementById('cats-grid');
+    grid.innerHTML = '';
+    Object.entries(state.catResults).forEach(([cat, r]) => {
+        const isBad = r.ok < r.total;
+        const div = document.createElement('div');
+        div.className = 'cat-item' + (isBad ? ' bad' : '');
+        div.innerHTML = `<div class="cat-name">${cat}</div><div>${r.ok}/${r.total} poprawnie</div>`;
+        grid.appendChild(div);
+    });
+
+    showView('result', null);
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+}
+
+// ─── Klawiatura ─────────────────────────────────
+document.addEventListener('keydown', e => {
+    const testActive = document.getElementById('test').classList.contains('active');
+    if (!testActive) return;
+
+    if (['1','2','3','4'].includes(e.key)) {
+        const i = parseInt(e.key) - 1;
+        const btns = document.querySelectorAll('.opt-btn');
+        if (btns[i] && !state.answered) btns[i].click();
+    }
+    if (e.key === 'Enter') {
+        const nw = document.getElementById('next-wrap');
+        if (nw.style.display !== 'none') nextQuestion();
+    }
+});
+</script>
+</body>
+</html>

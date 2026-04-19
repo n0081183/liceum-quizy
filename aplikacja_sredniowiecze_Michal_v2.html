@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Średniowiecze – Język polski, 1 LO</title>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --bg-2: #fcfbf8;
+      --panel: rgba(255,255,255,0.78);
+      --panel-strong: rgba(255,255,255,0.92);
+      --text: #1f1d19;
+      --muted: #666055;
+      --line: #d7d1c7;
+      --primary: #0d6b66;
+      --primary-2: #145e84;
+      --success: #2f7d32;
+      --error: #a13f54;
+      --warning: #8b5a1e;
+      --shadow: 0 10px 30px rgba(38, 33, 23, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(13,107,102,0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(20,94,132,0.08), transparent 28%),
+        linear-gradient(180deg, var(--bg-2), var(--bg));
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: auto;
+    }
+    .skip-link:focus {
+      left: 16px;
+      top: 16px;
+      z-index: 999;
+      background: #fff;
+      color: #000;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: var(--shadow);
+      flex: none;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(90, 82, 70, 0.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    .card h2, .card h3, .card h4 { margin-top: 0; }
+
+    .menu-actions {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,.05); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible, .answer-btn:focus-visible, .chip-btn:focus-visible {
+      outline: 3px solid rgba(13,107,102,.35);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-soft {
+      background: rgba(13,107,102,.08);
+      color: var(--primary);
+      border-color: rgba(13,107,102,.16);
+    }
+    .btn-danger-soft {
+      background: rgba(161,63,84,.08);
+      color: var(--error);
+      border-color: rgba(161,63,84,.16);
+    }
+
+    .mini-stats, .stats-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .stat-row, .topic-stat {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(90,82,70,.10);
+    }
+
+    .stat-row strong, .topic-stat strong { font-size: 1.02rem; }
+    .muted { color: var(--muted); }
+
+    .test-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .progress-wrap {
+      margin-bottom: var(--space-5);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      align-items: center;
+      margin-bottom: var(--space-2);
+      font-size: .95rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(13,107,102,.10);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(13,107,102,.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2));
+      transition: width .25s ease;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(13,107,102,.08);
+      border: 1px solid rgba(13,107,102,.14);
+      color: var(--primary);
+      font-size: .92rem;
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 2vw, 1.8rem);
+      line-height: 1.3;
+      margin: 0 0 var(--space-5);
+    }
+
+    .answers {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.95);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 60px;
+      cursor: pointer;
+      transition: border-color .15s ease, transform .15s ease, background .15s ease, box-shadow .15s ease;
+      font-size: 1rem;
+    }
+    .answer-btn:hover { transform: translateY(-1px); border-color: rgba(13,107,102,.4); }
+    .answer-btn.locked { cursor: default; }
+    .answer-btn.correct {
+      border-color: rgba(47,125,50,.45);
+      background: rgba(47,125,50,.10);
+    }
+    .answer-btn.incorrect {
+      border-color: rgba(161,63,84,.45);
+      background: rgba(161,63,84,.10);
+    }
+    .answer-btn.reveal-correct {
+      border-color: rgba(47,125,50,.45);
+      background: rgba(47,125,50,.08);
+    }
+
+    .feedback {
+      margin-top: var(--space-5);
+      padding: var(--space-4);
+      border-radius: 16px;
+      border: 1px solid rgba(90,82,70,.12);
+      background: rgba(255,255,255,.88);
+      display: none;
+    }
+    .feedback.show { display: block; animation: fade .2s ease; }
+    .feedback.success { border-color: rgba(47,125,50,.24); background: rgba(47,125,50,.08); }
+    .feedback.error { border-color: rgba(161,63,84,.24); background: rgba(161,63,84,.08); }
+    .feedback h3 { margin: 0 0 8px; font-size: 1rem; }
+    .feedback p { margin: 0; }
+
+    .hint-box {
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      border-radius: 16px;
+      background: rgba(139,90,30,.08);
+      border: 1px solid rgba(139,90,30,.18);
+      color: #5b431c;
+      display: none;
+    }
+    .hint-box.show { display: block; }
+
+    .control-row {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-top: var(--space-5);
+    }
+
+    .sidebar-card {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.88);
+      border-radius: 999px;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 44px;
+      font-weight: 700;
+    }
+
+    .topic-list, .result-list, .review-list {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .review-item {
+      padding: var(--space-4);
+      border-radius: 14px;
+      border: 1px solid rgba(90,82,70,.12);
+      background: rgba(255,255,255,.88);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      background: rgba(20,94,132,.09);
+      color: var(--primary-2);
+      border: 1px solid rgba(20,94,132,.14);
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .focus .topbar,
+    .focus #menuScreen,
+    .focus #summaryScreen .topbar-clone,
+    .focus .sidebar-card,
+    .focus .secondary-panel,
+    .focus .extra-ui {
+      display: none !important;
+    }
+
+    .focus .app {
+      max-width: 900px;
+      padding-top: var(--space-4);
+    }
+
+    .focus .test-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .focus .card {
+      padding: var(--space-5);
+    }
+
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .kpi .stat-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .small { font-size: .92rem; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .grid, .test-shell { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: var(--space-4); }
+      .card { padding: var(--space-4); }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .kpi { grid-template-columns: 1fr; }
+      .progress-meta { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Przejdź do treści</a>
+  <div class="app" id="appRoot">
+    <header class="topbar" aria-label="Górny pasek aplikacji">
+      <div class="brand" aria-label="Nazwa aplikacji">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19h16" />
+            <path d="M6 19V5l6-2 6 2v14" />
+            <path d="M9 8h.01M15 8h.01M12 12h.01" />
+          </svg>
+        </div>
+        <div>
+          <h1>Średniowiecze – test i powtórka</h1>
+          <p>Język polski, 1 klasa LO</p>
+        </div>
+      </div>
+      <div class="toolbar extra-ui">
+        <button class="chip-btn" id="focusToggle" aria-label="Włącz lub wyłącz tryb focus">Tryb focus: wyłączony</button>
+        <button class="chip-btn" id="resetStatsBtn" aria-label="Wyczyść zapisane statystyki">Reset statystyk</button>
+      </div>
+    </header>
+
+    <main id="mainContent" tabindex="-1">
+      <section class="screen active" id="menuScreen" aria-labelledby="menuTitle">
+        <div class="grid">
+          <article class="card">
+            <h2 id="menuTitle">Wybierz tryb nauki</h2>
+            <p>Aplikacja działa w stylu krótkiej, skupionej sesji: jedno pytanie na ekranie, szybka informacja zwrotna, wskazówki, oznaczanie pytań na później i statystyki oparte na wcześniejszych próbach.</p>
+            <div class="menu-actions" role="group" aria-label="Tryby nauki">
+              <button class="btn btn-primary" data-mode="standard">Standardowy test – 30 pytań</button>
+              <button class="btn" data-mode="short">Krótka sesja – 10 pytań</button>
+              <button class="btn btn-soft" data-mode="weak">Ćwicz słabe punkty</button>
+            </div>
+            <div class="kpi" aria-label="Najważniejsze statystyki">
+              <div class="stat-row"><span>Łączna liczba testów</span><strong id="totalTests">0</strong></div>
+              <div class="stat-row"><span>Ogólna skuteczność</span><strong id="overallAccuracy">0%</strong></div>
+              <div class="stat-row"><span>Najmocniejszy temat</span><strong id="bestTopic">—</strong></div>
+              <div class="stat-row"><span>Najsłabszy temat</span><strong id="worstTopic">—</strong></div>
+            </div>
+          </article>
+
+          <aside class="card secondary-panel">
+            <h3>Statystyki według tematów</h3>
+            <div class="topic-list" id="topicStats"></div>
+            <p class="muted small">Losowanie pytań uwzględnia częstotliwość wcześniejszych wyświetleń, skuteczność odpowiedzi i miesza poziomy trudności oraz tematy.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" id="testScreen" aria-labelledby="questionHeading">
+        <div class="test-shell">
+          <article class="card">
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span id="progressLabel">Pytanie 1 z 10</span>
+                <span id="scoreLabel">Poprawne: 0 | Błędne: 0</span>
+                <span id="timerLabel">Czas: 00:00</span>
+              </div>
+              <div class="progress-bar" aria-label="Postęp testu" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <div class="pill-row" aria-label="Meta pytania">
+              <span class="pill" id="categoryPill">Kategoria</span>
+              <span class="pill" id="topicPill">Temat</span>
+              <span class="pill" id="difficultyPill">Poziom</span>
+            </div>
+
+            <h2 class="question-text" id="questionHeading">Treść pytania</h2>
+            <div class="answers" id="answersBox" role="group" aria-label="Możliwe odpowiedzi"></div>
+
+            <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+            <div class="hint-box" id="hintBox"></div>
+
+            <div class="control-row">
+              <button class="btn" id="showHintBtn" aria-label="Pokaż wskazówkę do pytania">Pokaż wskazówkę</button>
+              <button class="btn btn-soft" id="markLaterBtn" aria-label="Oznacz pytanie do powrotu">Oznacz: wrócę do tego</button>
+              <button class="btn btn-primary hidden" id="nextQuestionBtn" aria-label="Przejdź do następnego pytania">Następne pytanie</button>
+            </div>
+          </article>
+
+          <aside class="card sidebar-card extra-ui" aria-label="Panel boczny testu">
+            <div>
+              <h3>Sesja</h3>
+              <div class="mini-stats">
+                <div class="stat-row"><span>Tryb</span><strong id="sessionModeLabel">—</strong></div>
+                <div class="stat-row"><span>Średni czas / pytanie</span><strong id="avgTimeLabel">0 s</strong></div>
+                <div class="stat-row"><span>Na później</span><strong id="markedCountLabel">0</strong></div>
+              </div>
+            </div>
+            <div>
+              <h3>Wskazówka</h3>
+              <p class="muted small">Najpierw rozpoznaj typ tekstu lub pojęcia: hymn, lament, hagiografia, kronika, ars moriendi, danse macabre. To zwykle zawęża odpowiedź.</p>
+            </div>
+            <div>
+              <h3>Skróty</h3>
+              <p class="small muted">Enter lub spacja zaznacza przycisk. Strzałka w prawo przechodzi dalej po udzieleniu odpowiedzi.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" id="summaryScreen" aria-labelledby="summaryTitle">
+        <div class="grid">
+          <article class="card">
+            <h2 id="summaryTitle">Podsumowanie sesji</h2>
+            <div class="result-list" id="summaryTopStats"></div>
+            <div class="card" style="margin-top:16px; padding:16px; background:rgba(255,255,255,.72);">
+              <h3 style="margin-top:0;">Komentarz</h3>
+              <p id="motivationText"></p>
+            </div>
+            <div class="control-row" style="margin-top:20px;">
+              <button class="btn btn-primary" id="newTestBtn">Nowy test</button>
+              <button class="btn" id="quickRepeatBtn">Szybka powtórka 10 pytań</button>
+              <button class="btn btn-soft" id="repeatWrongBtn">Powtórz błędne pytania z tej sesji</button>
+              <button class="btn btn-danger-soft" id="weakAreasBtn">Ćwicz najsłabsze obszary</button>
+            </div>
+          </article>
+          <aside class="card secondary-panel">
+            <h3>Tematy i obszary do powtórki</h3>
+            <div class="topic-list" id="summaryTopicStats"></div>
+            <h3 style="margin-top:20px;">Błędne odpowiedzi z sesji</h3>
+            <div class="review-list" id="wrongAnswersList"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const makeQ = (id, category, topic, difficulty, question, correctIndex, options, correctExplanation, hint) => ({
+      id,
+      category,
+      topic,
+      difficulty,
+      question,
+      answers: options.map((text, idx) => ({
+        text,
+        correct: idx === correctIndex,
+        explanation: idx === correctIndex
+          ? `To poprawna odpowiedź, ponieważ najlepiej oddaje sens zagadnienia: ${correctExplanation}`
+          : `To nie pasuje najlepiej do tego pytania. Pomyłka zwykle wynika z podobieństwa pojęć, epok albo wzorców osobowych.`
+      })),
+      correctExplanation,
+      hint
+    });
+
+    const questionsDB = [
+      makeQ('SR_001','Filozofia','Teocentryzm','easy','Które stwierdzenie najlepiej wyjaśnia teocentryzm?',0,['Bóg jest centrum porządku świata i myślenia człowieka.','Najważniejsze są zmysły i doświadczenie jednostki.','Człowiek sam tworzy wszystkie normy moralne.','Sztuka ma służyć głównie rozrywce.'],'W średniowieczu porządek świata odnoszono przede wszystkim do Boga.','Pomyśl, co w średniowieczu uznawano za najwyższą wartość.'),
+      makeQ('SR_002','Filozofia','Uniwersalizm','easy','Uniwersalizm średniowieczny oznaczał przede wszystkim, że…',1,['każdy kraj tworzył odrębną religię.','kultura Europy była spajana przez wspólną religię i łacinę.','artyści odrzucali wpływ Kościoła.','nie istniały żadne wspólne autorytety.'],'Łacina i chrześcijaństwo łączyły wiele obszarów kultury europejskiej.','Zastanów się, co łączyło średniowieczną Europę ponad granicami państw.'),
+      makeQ('SR_003','Filozofia','Dualizm','easy','Dualizm w myśleniu średniowiecznym wiązał się z opozycją…',2,['rozumu i języka.','wsi i miasta.','ciała i duszy.','poety i kronikarza.'],'Średniowiecze często przeciwstawiało sferę cielesną sferze duchowej.','Pomyśl o parze: to, co ziemskie, i to, co duchowe.'),
+      makeQ('SR_004','Filozofia','Drabina bytów','medium','„Drabina bytów” to obraz świata, w którym…',0,['istnieje hierarchiczny porządek stworzenia od bytów niższych do wyższych.','wszyscy ludzie i byty mają identyczną rangę.','liczy się tylko życie doczesne.','nie ma miejsca dla istot duchowych.'],'To metafora uporządkowanej, hierarchicznej wizji świata.','Kluczem jest słowo „drabina” – sugeruje stopnie i hierarchię.'),
+      makeQ('SR_005','Filozofia','Święty Augustyn','easy','Z jakim sposobem mówienia o sobie najczęściej kojarzy się św. Augustyn w „Wyznaniach”?',1,['Z chłodnym opisem bitew.','Z introspekcją i analizą własnego wnętrza.','Z komicznym dialogiem ze Śmiercią.','Z parodią modlitwy.'],'„Wyznania” to tekst skupiony na wnętrzu człowieka i jego drodze duchowej.','Pomyśl o spowiedzi, wyznaniu i patrzeniu w głąb siebie.'),
+      makeQ('SR_006','Filozofia','Święty Tomasz z Akwinu','easy','W szkolnym ujęciu św. Tomasz z Akwinu jest kojarzony głównie z próbą…',2,['odrzucenia religii na rzecz sztuki.','pokazania wyższości emocji nad rozumem.','pogodzenia wiary i rozumu.','zastąpienia łaciny językiem polskim.'],'W nauczaniu Tomasza rozum nie musi wykluczać wiary.','Zastanów się, czy rozum i wiara są tu w konflikcie, czy raczej mają współdziałać.'),
+      makeQ('SR_007','Filozofia','Asceza','easy','Asceza to postawa polegająca głównie na…',3,['dążeniu do sławy rycerskiej.','gromadzeniu dóbr materialnych.','rozwijaniu talentu retorycznego.','wyrzeczeniu i ograniczaniu potrzeb ciała.'],'Asceta rezygnuje z wygód, aby skupić się na życiu duchowym.','Pomyśl o dobrowolnym ubóstwie i wyrzeczeniu.'),
+      makeQ('SR_008','Filozofia','Rola Kościoła','medium','Dlaczego Kościół odgrywał centralną rolę w kulturze średniowiecza?',1,['Ponieważ nie istniało wtedy piśmiennictwo.','Był ważnym autorytetem religijnym, edukacyjnym i kulturowym.','Zajmował się wyłącznie handlem.','Nie miał wpływu na sztukę i naukę.'],'Kościół kształtował światopogląd, edukację i życie społeczne.','Nie myśl tylko o religii; uwzględnij też kulturę i edukację.'),
+      makeQ('SR_009','Teksty religijne','Bogurodzica','easy','„Bogurodzica” to przede wszystkim…',0,['pieśń religijna o charakterze hymnu.','komedia rycerska.','kronika dziejów Polski.','dialog moralistyczny.'],'Utwór pełnił funkcję religijną i kulturową, bywa określany jako hymn.','Pomyśl o tekście śpiewanym wspólnotowo, o modlitewnym charakterze.'),
+      makeQ('SR_010','Teksty religijne','Bogurodzica','easy','Główną adresatką próśb w pierwszej części „Bogurodzicy” jest…',2,['Śmierć.','św. Aleksy.','Maryja.','Roland.'],'Podmiot zwraca się do Maryi jako pośredniczki.','Przypomnij sobie motyw Matki Boskiej jako orędowniczki.'),
+      makeQ('SR_011','Teksty religijne','Bogurodzica','medium','Jaką funkcję pełni Jan Chrzciciel w tradycyjnym odczytaniu „Bogurodzicy”?',1,['Jest bohaterem komicznym.','Występuje jako pośrednik w modlitwie.','To autor kroniki.','Reprezentuje ideał rycerski.'],'W utworze pojawia się układ pośrednictwa w modlitwie.','Pomyśl o łańcuchu próśb kierowanych do postaci świętych.'),
+      makeQ('SR_012','Teksty religijne','Bogurodzica','medium','Dlaczego „Bogurodzica” jest ważna dla kultury polskiej?',3,['To pierwszy polski romans dworski.','Była wyłącznie prywatną modlitwą mnichów.','Służyła jako satyra polityczna.','Pełniła także funkcję pieśni wspólnotowej i rycerskiej.'],'Znaczenie utworu wykraczało poza samą modlitwę.','Nie patrz tylko na gatunek; pomyśl też o roli historycznej.'),
+      makeQ('SR_013','Język','Archaizmy','easy','Archaizm to…',0,['dawna forma językowa, dziś już nieużywana albo rzadka.','każdy wyraz pochodzenia łacińskiego.','błąd ortograficzny.','wyłącznie nazwa własna z kroniki.'],'Archaizm wiąże się z historyczną dawnością języka.','Pomyśl o słowie lub formie, która brzmi staro.'),
+      makeQ('SR_014','Język','Bogurodzica','medium','Który element najtrafniej wskazuje na dawny język „Bogurodzicy”?',2,['Współczesna składnia urzędowa.','Młodzieżowy slang.','obecność archaizmów fonetycznych, fleksyjnych i leksykalnych.','wyłącznie wyrazów angielskich.'],'Utwór jest ważny także jako świadectwo dawnego polskiego języka.','Szukaj odpowiedzi, która obejmuje kilka poziomów języka.'),
+      makeQ('SR_015','Teksty religijne','Bogurodzica','hard','Meliczność „Bogurodzicy” oznacza, że utwór…',1,['jest przeznaczony tylko do cichego czytania.','ma związek z wykonaniem śpiewanym.','opisuje wyłącznie melodię natury.','jest zbiorem notatek kronikarskich.'],'Meliczność to cecha tekstu związanego z muzyką i śpiewem.','Pomyśl o relacji między słowem a melodią.'),
+      makeQ('SR_016','Teksty religijne','Lament świętokrzyski','easy','„Lament świętokrzyski” przedstawia przede wszystkim obraz…',0,['matki bolejącej po śmierci syna.','wesołej uczty rycerskiej.','rozmowy władcy z kronikarzem.','cudownej wyprawy do piekła.'],'Utwór eksponuje cierpienie Maryi jako matki.','Zwróć uwagę na słowo „lament” – skarga, ból, żałoba.'),
+      makeQ('SR_017','Teksty religijne','Lament świętokrzyski','medium','Z jakim motywem najczęściej łączy się „Lament świętokrzyski”?',1,['carpe diem.','Stabat Mater.','danse macabre.','miłości dworskiej.'],'To klasyczny motyw Matki Boskiej cierpiącej pod krzyżem.','Pomyśl o cierpieniu Maryi, nie o śmierci jako personie.'),
+      makeQ('SR_018','Teksty religijne','Lament świętokrzyski','medium','Jaka forma wypowiedzi szczególnie wzmacnia emocjonalność „Lamentu świętokrzyskiego”?',2,['suchy spis dat.','opis pola bitwy.','monolog pełen apostrof.','naukowy wykład filozoficzny.'],'Emocje budują bezpośrednie zwroty i osobisty ton wypowiedzi.','Szukaj odpowiedzi związanej z bezpośrednim mówieniem do kogoś.'),
+      makeQ('SR_019','Teksty religijne','Skarga umierającego','medium','Motyw ars moriendi dotyczy przede wszystkim…',3,['sztuki prowadzenia kroniki.','sposobów chwalenia rycerza.','miłości dworskiej.','sztuki dobrego umierania.'],'Ars moriendi uczy, jak przygotować się do śmierci w sensie moralnym i religijnym.','Kluczowe jest łacińskie słowo „moriendi”.'),
+      makeQ('SR_020','Teksty religijne','Skarga umierającego','hard','Perspektywa eschatologiczna w tekstach średniowiecznych odnosi się do…',1,['opisu codziennych zakupów.','spraw ostatecznych: śmierci, sądu i zaświatów.','zasad budowy zamku.','zabaw dworskich.'],'Eschatologia dotyczy końca życia i losu człowieka po śmierci.','Pomyśl o sądzie, piekle, niebie i zbawieniu.'),
+      makeQ('SR_021','Teksty moralizatorskie','Rozmowa Mistrza Polikarpa ze Śmiercią','easy','W „Rozmowie Mistrza Polikarpa ze Śmiercią” Śmierć jest…',0,['uosobiona, czyli przedstawiona jako postać.','ukryta i niewidoczna.','bohaterem rycerskim.','idealnym władcą.'],'To klasyczna personifikacja Śmierci.','Szukaj środka, który nadaje pojęciu ludzkie cechy.'),
+      makeQ('SR_022','Teksty moralizatorskie','Rozmowa Mistrza Polikarpa ze Śmiercią','easy','Motyw danse macabre podkreśla, że…',2,['śmierć omija ludzi możnych.','tylko asceta musi umrzeć.','wszyscy są równi wobec śmierci.','śmierć dotyczy wyłącznie grzeszników.'],'Danse macabre ukazuje powszechność śmierci.','Zastanów się, czy śmierć wybiera według stanu społecznego.'),
+      makeQ('SR_023','Teksty moralizatorskie','Rozmowa Mistrza Polikarpa ze Śmiercią','medium','Dydaktyzm tego utworu polega na tym, że tekst…',1,['służy wyłącznie rozrywce.','poucza i przestrzega odbiorcę.','opisuje wyłącznie fakty historyczne.','odrzuca wszelką moralną ocenę.'],'Utwór ma charakter moralizatorski i wychowawczy.','Pomyśl, czy tekst tylko bawi, czy także uczy.'),
+      makeQ('SR_024','Teksty moralizatorskie','Rozmowa Mistrza Polikarpa ze Śmiercią','hard','Krytyka stanów społecznych w „Rozmowie…” oznacza, że autor…',3,['chwali wyłącznie dwór królewski.','interesuje się tylko językiem modlitwy.','pokazuje komiczne przygody rycerza.','ośmiesza wady różnych grup społecznych.'],'Śmierć obnaża pozory i słabości ludzi z różnych stanów.','Szukaj odpowiedzi związanej z satyrycznym spojrzeniem na społeczeństwo.'),
+      makeQ('SR_025','Hagiografia','Legenda o św. Aleksym','easy','„Legenda o św. Aleksym” jest przykładem…',1,['romansu dworskiego.','hagiografii.','kroniki dynastycznej.','tragedii antycznej.'],'Hagiografia przedstawia życie świętego jako wzór do naśladowania.','Pomyśl o gatunku opisującym świętego i jego cnoty.'),
+      makeQ('SR_026','Hagiografia','Legenda o św. Aleksym','easy','Jaką cechę najmocniej podkreśla postawa Aleksego?',2,['dążenie do sławy wojennej.','umiłowanie wygody.','wyrzeczenie i pokorę.','zainteresowanie polityką.'],'Aleksy realizuje ideał ascety i świętego.','Zastanów się, czy Aleksy wybiera dostatek, czy wyrzeczenie.'),
+      makeQ('SR_027','Hagiografia','Legenda o św. Aleksym','medium','Dlaczego Aleksy bywa uznawany za wzór ascety?',0,['Dobrowolnie odrzuca wygodne życie i dobra materialne.','Pokonuje wszystkich przeciwników na turniejach.','Prowadzi kronikę rodu.','Chce zdobyć władzę w państwie.'],'Najważniejsze jest świadome wyrzeczenie w imię życia duchowego.','Pomyśl o decyzji odejścia od wygody i majątku.'),
+      makeQ('SR_028','Hagiografia','Św. Franciszek','medium','W „Kwiatkach św. Franciszka” najważniejszy jest obraz świętości związanej z…',3,['wojną i honorem.','prawem dworskim.','władzą świecką.','radością ubóstwa i braterstwem stworzenia.'],'Franciszek pokazuje model świętości łagodniejszy niż surowa asceza Aleksego.','Pomyśl o prostocie, naturze i ubóstwie przeżywanym z radością.'),
+      makeQ('SR_029','Hagiografia','Wzorce osobowe','medium','Który zestaw poprawnie przedstawia trzy podstawowe wzorce osobowe średniowiecza?',2,['artysta, kupiec, podróżnik.','mędrzec, błazen, mieszczanin.','święty, rycerz, idealny władca.','poeta, uczony, alchemik.'],'W szkolnym ujęciu te trzy wzorce są najważniejsze.','Pomyśl o wzorcach parenetycznych omawianych w podręczniku.'),
+      makeQ('SR_030','Wzorce osobowe','Rycerz','easy','Etos rycerski obejmuje przede wszystkim…',1,['dążenie do wygody i spokoju.','odwagę, honor, wierność i służbę.','odrzucenie wszelkich zasad.','ironię wobec religii.'],'Rycerz ma być waleczny i lojalny wobec wartości, którym służy.','Pomyśl o honorze i odwadze.'),
+      makeQ('SR_031','Wzorce osobowe','Pieśń o Rolandzie','easy','Roland jest przedstawiany jako wzorzec…',0,['średniowiecznego rycerza.','ascety pustelnika.','kronikarza dworu.','scholastycznego filozofa.'],'Bohater realizuje model rycerski, oparty na męstwie i wierności.','To nie tekst o świętym ani o filozofie.'),
+      makeQ('SR_032','Wzorce osobowe','Pieśń o Rolandzie','medium','Która cecha najlepiej pasuje do Rolanda?',2,['spryt polityczny ponad honor.','prywatne szczęście ponad obowiązek.','bohaterska waleczność i lojalność.','komizm i dystans do walki.'],'Roland jest przykładem rycerskiej wierności ideałom.','Pomyśl o bohaterze eposu rycerskiego.'),
+      makeQ('SR_033','Wzorce osobowe','Tristan i Izolda','medium','„Dzieje Tristana i Izoldy” wprowadzają przede wszystkim problem…',1,['walki ascety z pokusą bogactwa.','konfliktu obowiązku i uczucia.','budowy idealnego państwa.','nauki o archaizmach.'],'To opowieść o miłości dworskiej i napięciu między normą a uczuciem.','Pomyśl o zderzeniu miłości z powinnością.'),
+      makeQ('SR_034','Wzorce osobowe','Miłość dworska','hard','Miłość dworska w szkolnym ujęciu to uczucie…',3,['wyłącznie komiczne i przypadkowe.','pozbawione zasad i ideałów.','przeznaczone tylko dla władców.','silnie związane z etykietą, idealizacją i służbą damie.'],'Miłość dworska jest skodyfikowana i podporządkowana konwenansom.','Zwróć uwagę na słowo „dworska” – chodzi także o formę zachowania.'),
+      makeQ('SR_035','Wzorce osobowe','Kroniki','easy','Kronika jako gatunek służy głównie do…',0,['opisywania wydarzeń historycznych i ważnych postaci.','zapisywania nut do pieśni religijnej.','prowadzenia dialogu z personifikowaną Śmiercią.','parodii obyczajów szkolnych.'],'Kronika łączy funkcję historyczną z interpretacją wydarzeń.','Pomyśl o zapisie dziejów.'),
+      makeQ('SR_036','Wzorce osobowe','Gall Anonim','medium','W kronikach Galla Anonima obraz władcy ma zwykle charakter…',2,['przypadkowy i obojętny.','wyłącznie komiczny.','parenetyczny, czyli wzorcotwórczy.','antyreligijny.'],'Kronikarz nie tylko opisuje, lecz także kreuje ideał władcy.','Szukaj odpowiedzi związanej z dawaniem przykładu.'),
+      makeQ('SR_037','Wzorce osobowe','Pareneza','easy','Pareneza to…',1,['nazwa średniowiecznej broni.','ukazywanie wzorca osobowego do naśladowania.','stylizacja języka na łacinę.','metoda budowy katedr.'],'Funkcja parenetyczna polega na wychowywaniu przez wzór.','Pomyśl o tekście, który pokazuje ideał.'),
+      makeQ('SR_038','Wzorce osobowe','Długosz','medium','W szkolnym ujęciu kroniki Jana Długosza są ważne m.in. dlatego, że…',0,['tworzą obraz dziejów i władców Królestwa Polskiego.','odrzucają wszelką perspektywę religijną.','są wyłącznie zbiorem żartów.','dotyczą tylko muzyki liturgicznej.'],'Długosz buduje historyczny obraz państwa i jego bohaterów.','Pomyśl o szerokiej opowieści o państwie i jego dziejach.'),
+      makeQ('SR_039','Konteksty','Dante','easy','„Boska komedia” Dantego jest kojarzona przede wszystkim z motywem…',2,['dworskiego romansu.','kroniki dynastycznej.','podróży przez zaświaty.','zabaw karnawałowych.'],'Najważniejszy jest symboliczny wędrówkowy obraz piekła, czyśćca i nieba.','Pomyśl o drodze przez różne strefy zaświatów.'),
+      makeQ('SR_040','Konteksty','Dante','medium','Który układ najlepiej oddaje porządek zaświatów w „Boskiej komedii”?',1,['niebo, piekło, ziemia.','piekło, czyściec, niebo.','czyściec, piekło, raj ziemski.','zamek, dwór, klasztor.'],'To trzy zasadnicze strefy wędrówki bohatera.','Przypomnij sobie szkolny schemat drogi ku zbawieniu.'),
+      makeQ('SR_041','Konteksty','Villon','medium','François Villon w „Wielkim testamencie” jest kojarzony z motywem…',3,['etosu rycerza.','opisu bitwy pod Grunwaldem.','hagiografii ascety.','przemijania i rozrachunku z życiem.'],'U Villona ważna jest refleksja nad czasem i losem człowieka.','Pomyśl o przemijaniu, a nie o wzorcu świętego.'),
+      makeQ('SR_042','Konteksty','Łacina','easy','Rola łaciny w kulturze średniowiecznej polegała głównie na tym, że była…',0,['wspólnym językiem Kościoła i nauki.','językiem używanym tylko w jednej wiosce.','zakazana w tekstach religijnych.','wyłącznie językiem komedii.'],'Łacina wzmacniała uniwersalizm kultury średniowiecznej.','Pomyśl o języku ponad granicami państw.'),
+      makeQ('SR_043','Daty i ramy','Średniowiecze','easy','W szkolnym ujęciu początek średniowiecza w Europie wiąże się zwykle z…',1,['odkryciem Ameryki.','upadkiem cesarstwa zachodniorzymskiego.','rewolucją przemysłową.','powstaniem romantyzmu.'],'Tak najczęściej wyznacza się początek epoki w Europie.','Szukaj wydarzenia z końca starożytności.'),
+      makeQ('SR_044','Daty i ramy','Średniowiecze','easy','Koniec średniowiecza w Europie w szkolnym uproszczeniu łączy się często z…',2,['bitwą pod Cedynią.','chrztem Polski.','odkryciem Ameryki w 1492 roku.','powstaniem styczniowym.'],'1492 rok bywa traktowany jako jedna z symbolicznych dat końca epoki.','Pomyśl o wydarzeniu otwierającym nowożytność.'),
+      makeQ('SR_045','Daty i ramy','Polska','easy','Za symboliczną datę początku średniowiecza w Polsce uznaje się…',0,['chrzest Polski w 966 roku.','bitwę pod Wiedniem.','uchwalenie Konstytucji 3 maja.','powstanie „Bogurodzicy” w XX wieku.'],'Chrzest Polski to podstawowa data graniczna w nauczaniu szkolnym.','To jedna z najważniejszych dat z początków państwa polskiego.'),
+      makeQ('SR_046','Teksty religijne','Bogurodzica','hard','Jeśli w pytaniu pojawia się prośba o rozpoznanie funkcji Maryi w „Bogurodzicy”, najlepszą odpowiedzią będzie stwierdzenie, że Maryja…',1,['jest przede wszystkim bohaterką satyry.','pośredniczy między ludźmi a Chrystusem.','występuje jako kronikarka dziejów.','symbolizuje władzę świecką.'],'W utworze ważna jest jej rola orędowniczki.','Nie chodzi tylko o obecność Maryi, ale o jej zadanie w modlitwie.'),
+      makeQ('SR_047','Język','Archaizmy','medium','Forma językowa dawnego typu, związana z odmianą wyrazów, to archaizm…',2,['leksykalny.','fonetyczny.','fleksyjny.','składniowy tylko współczesny.'],'Archaizm fleksyjny dotyczy dawnych końcówek i form odmiany.','Pomyśl o tym, jak wyraz się odmienia.'),
+      makeQ('SR_048','Język','Archaizmy','medium','Archaizm leksykalny dotyczy przede wszystkim…',0,['dawnego wyrazu lub dawnego znaczenia słowa.','kolejności wyrazów w zdaniu.','zapisu głosek.','budowy wersyfikacyjnej.'],'Leksyka dotyczy słownictwa.','Jeśli pytanie mówi o samym słowie, myśl o leksyce.'),
+      makeQ('SR_049','Język','Archaizmy','hard','Jeżeli w stylizowanej parafrazie pojawia się szyk zdania brzmiący staroświecko, mamy do czynienia przede wszystkim z archaizmem…',3,['fonetycznym.','rycerskim.','moralnym.','składniowym.'],'Szyk i budowa zdania należą do składni.','Pomyśl o konstrukcji całego zdania, nie o pojedynczym słowie.'),
+      makeQ('SR_050','Teksty religijne','Skarga umierającego','medium','Jaki cel mają przestrogi moralne w tekstach o dobrym umieraniu?',1,['Mają wyłącznie przestraszyć odbiorcę dla zabawy.','Skłonić do poprawy życia i przygotowania się na śmierć.','Zachęcić do kariery rycerskiej.','Nauczyć budowy kroniki.'],'Moralitet i ars moriendi mają funkcję wychowawczą.','Pomyśl o poprawie życia, nie tylko o samym lęku.'),
+      makeQ('SR_051','Teksty religijne','Lament świętokrzyski','hard','Która cecha odróżnia „Lament świętokrzyski” od bardziej podniosłej, wspólnotowej „Bogurodzicy”?',2,['brak jakichkolwiek emocji.','całkowicie świecki temat.','silnie osobisty i emocjonalny ton wypowiedzi.','wyłącznie kronikarski styl.'],'Lament jest bardziej bezpośredni i uczuciowy.','Zastanów się, który tekst brzmi jak osobista skarga.'),
+      makeQ('SR_052','Wzorce osobowe','Władca','easy','Idealny władca w kronikach średniowiecznych powinien być przede wszystkim…',0,['sprawiedliwy, mężny i troszczący się o wspólnotę.','oderwany od religii i narodu.','zainteresowany wyłącznie zabawą.','niezdolny do podejmowania decyzji.'],'Władca jest przedstawiany jako wzór odpowiedzialności i siły.','Pomyśl o cechach dobrego przywódcy.'),
+      makeQ('SR_053','Wzorce osobowe','Rycerz a współczesność','medium','Porównując etos rycerski ze współczesnością, najbezpieczniej stwierdzić, że…',3,['współczesność całkiem odrzuca honor i lojalność.','rycerskość dziś oznacza wyłącznie noszenie zbroi.','nie da się wskazać żadnych podobieństw.','część dawnych wartości można odnaleźć we współczesnych ideałach, ale w innej formie.'],'Współczesne odniesienia mają charakter analogii, nie dosłownego powrotu wzorca.','Unikaj skrajności: ani pełna tożsamość, ani całkowity brak związku.'),
+      makeQ('SR_054','Konteksty','Memling','medium','Średniowieczne i późnośredniowieczne przedstawienia Sądu Ostatecznego podkreślają głównie…',1,['lekkość życia dworskiego.','podział na zbawionych i potępionych oraz moralną odpowiedzialność człowieka.','zabawowy charakter śmierci.','neutralność wyborów moralnych.'],'Motyw Sądu Ostatecznego wzmacnia perspektywę eschatologiczną.','Pomyśl o ocenie ludzkich czynów.'),
+      makeQ('SR_055','Filozofia','Wiara i rozum','medium','Które zdanie najlepiej pasuje do szkolnego ujęcia relacji między wiarą a rozumem u św. Tomasza?',2,['Rozum jest całkowicie bezużyteczny.','Wiara i rozum zawsze się wykluczają.','Rozum może wspierać porządkowanie prawd wiary.','Liczą się wyłącznie emocje.'],'W ujęciu scholastycznym rozum pomaga porządkować wiedzę religijną.','Szukaj współdziałania, nie całkowitego konfliktu.'),
+      makeQ('SR_056','Filozofia','Wyznania','medium','Konfesyjność „Wyznań” oznacza, że tekst ma charakter…',0,['wyznania osobistego, odsłaniającego wnętrze autora.','instrukcji rycerskiego turnieju.','satyry politycznej.','kroniki bitewnej.'],'Konfesyjność wiąże się z osobistym tonem i mówieniem o własnej drodze.','Pomyśl o słowie „wyznanie”.'),
+      makeQ('SR_057','Teksty moralizatorskie','Memento mori','easy','Zwrot „memento mori” przypomina, że…',1,['należy dążyć wyłącznie do rozrywki.','trzeba pamiętać o śmierci.','warto unikać wszelkiej nauki.','należy zostać kronikarzem.'],'To wezwanie do refleksji nad przemijaniem i moralnością.','To łacińska przestroga związana ze śmiercią.'),
+      makeQ('SR_058','Hagiografia','Asceta i święty','medium','Które zdanie najlepiej odróżnia ascetę od rycerza?',2,['Asceta zabiega o sławę na polu walki.','Rycerz wybiera samotne życie w ubóstwie jako główny cel.','Asceta realizuje ideał wyrzeczenia, a rycerz ideał czynu i honoru.','Nie ma między nimi żadnej różnicy.'],'To dwa odmienne wzorce osobowe, oparte na innych wartościach.','Porównaj działania obu bohaterów i ich cele.'),
+      makeQ('SR_059','Wzorce osobowe','Tristan i Izolda','hard','Jeżeli w parafrazie pojawia się szlachetny bohater rozdarty między lojalnością wobec władcy a silnym uczuciem, najsilniej odsyła to do kontekstu…',3,['„Lamentu świętokrzyskiego”.','„Skargi umierającego”.','kroniki Galla Anonima.','„Dziejów Tristana i Izoldy”.'],'To typowy konflikt obowiązku i miłości dworskiej.','Szukaj tekstu o miłości, a nie o śmierci czy kronice.'),
+      makeQ('SR_060','Konteksty','Wittlin i Stabat Mater','hard','Odwołanie do późniejszych tekstów inspirowanych motywem Stabat Mater służy zwykle pokazaniu…',0,['trwania pewnych motywów religijnych i emocjonalnych w kulturze.','zaniku wszelkich tematów religijnych po średniowieczu.','wyłącznie podobieństwa języka.','tego, że każdy późniejszy tekst jest hagiografią.'],'Chodzi o ciągłość motywów, nie o identyczność gatunków.','Pomyśl o kontynuacji motywu, nie o dosłownym powtórzeniu formy.'),
+      makeQ('SR_061','Teksty moralizatorskie','Parafraza stylizowana','medium','W krótkiej stylizowanej parafrazie pojawia się rozmowa uczonego z postacią, która przypomina o równości wszystkich wobec kresu życia. Jaki utwór najłatwiej rozpoznać?',2,['„Bogurodzicę”.','„Legendę o św. Aleksym”.','„Rozmowę Mistrza Polikarpa ze Śmiercią”.','„Pieśń o Rolandzie”.'],'To najbardziej charakterystyczny znak utworu o Mistrzu Polikarpie.','Szukaj dialogu z uosobioną Śmiercią.'),
+      makeQ('SR_062','Hagiografia','Parafraza stylizowana','medium','Parafraza opisuje bohatera, który porzuca dostatnie życie, wybiera ubóstwo i znosi upokorzenia w imię Boga. Najbliżej jej do…',1,['kroniki dynastycznej.','hagiografii o świętym ascecie.','romansu dworskiego.','opisu turnieju rycerskiego.'],'To typowa konstrukcja życia świętego-ascety.','Pomyśl o wyrzeczeniu jako znaku świętości.'),
+      makeQ('SR_063','Wzorce osobowe','Parafraza kroniki','medium','W parafrazie narrator chwali władcę za roztropność, męstwo i troskę o państwo. Taka wypowiedź jest najbardziej podobna do…',0,['kroniki o funkcji parenetycznej.','lamentu maryjnego.','dialogu ze Śmiercią.','pieśni miłosnej.'],'Kroniki często budowały wzorzec idealnego władcy.','Szukaj tekstu oceniającego i wychwalającego władcę.'),
+      makeQ('SR_064','Język','Rozpoznawanie archaizmów','easy','Jeśli w zadaniu trzeba rozpoznać dawną formę brzmieniową wyrazu, chodzi o archaizm…',1,['leksykalny.','fonetyczny.','fabularny.','moralny.'],'Archaizm fonetyczny dotyczy dawnego brzmienia wyrazu.','Pomyśl o dźwięku i wymowie.'),
+      makeQ('SR_065','Filozofia','Myślenie średniowieczne','easy','Które zdanie najlepiej pasuje do średniowiecznej wizji świata?',3,['Świat jest chaotyczny i pozbawiony sensu.','Człowiek liczy wyłącznie na własną siłę.','Najważniejsza jest swobodna zabawa konwencją.','Świat ma porządek nadany przez Boga i hierarchię bytów.'],'To syntetyczny opis średniowiecznego ładu.','Połącz teocentryzm z hierarchią.'),
+      makeQ('SR_066','Konteksty','Zaświaty','medium','Funkcja przedstawień piekła, czyśćca i nieba w literaturze średniowiecznej polega m.in. na…',2,['budowaniu komizmu językowego.','uczeniu wyłącznie geografii.','pokazaniu moralnych konsekwencji ludzkich czynów.','opisywaniu technik wojennych.'],'Zaświaty porządkują wizję nagrody i kary.','Pomyśl o odpowiedzialności człowieka za swoje życie.'),
+      makeQ('SR_067','Teksty religijne','Bogurodzica','medium','Która odpowiedź najlepiej opisuje układ próśb w „Bogurodzicy”?',0,['Prośby mają prowadzić do dobra doczesnego i ostatecznego.','Dotyczą wyłącznie zwycięstwa w turnieju.','Odnoszą się tylko do bogactwa.','Nie zawierają żadnej prośby.'],'W utworze ważne są zarówno potrzeby ziemskie, jak i zbawienie.','Pomyśl o dwóch perspektywach: tutaj i po śmierci.'),
+      makeQ('SR_068','Teksty religijne','Bogurodzica','hard','Jeżeli uczeń mówi, że „Bogurodzica” jest wyłącznie zabytkiem językowym, to pomija przede wszystkim jej…',3,['brak związku z religią.','komizm satyryczny.','romansowy charakter.','rolę religijną i wspólnotową w kulturze.'],'Utwór jest ważny nie tylko jako zabytek języka, lecz także jako tekst kultury.','Nie ograniczaj utworu tylko do języka.'),
+      makeQ('SR_069','Teksty religijne','Lament świętokrzyski','easy','Maryja w „Lamencie świętokrzyskim” ukazana jest przede wszystkim jako…',1,['surowa sędzia ludzi.','cierpiąca matka bliska ludzkiemu doświadczeniu.','wojowniczka na polu bitwy.','postać całkowicie pozbawiona emocji.'],'To uczłowieczony obraz matczynego bólu.','Pomyśl o współczuciu i bliskości emocjonalnej.'),
+      makeQ('SR_070','Teksty moralizatorskie','Danse macabre','medium','Motyw tańca śmierci miał skłaniać odbiorcę głównie do…',2,['zachwytu nad zabawą.','myślenia o modzie dworskiej.','refleksji nad przemijaniem i marnością doczesności.','poznawania zasad retoryki.'],'To motyw moralizujący, nie rozrywkowy.','Pomyśl o przestrodze wpisanej w obraz śmierci.'),
+      makeQ('SR_071','Wzorce osobowe','Sienkiewicz jako kontekst','hard','Odwołanie do późniejszej powieści historycznej przy omawianiu rycerza służy zwykle temu, by…',0,['porównać trwałość pewnych cech wzorca rycerskiego w kulturze.','udowodnić, że średniowiecze trwało do XIX wieku.','zastąpić analizę „Pieśni o Rolandzie”.','pokazać, że każdy bohater historyczny jest ascetą.'],'To zabieg porównawczy, a nie utożsamienie epok.','Szukaj odpowiedzi o podobieństwach wzorca, nie o identyczności epok.'),
+      makeQ('SR_072','Filozofia','Świętość','medium','Ideał świętego w średniowieczu najczęściej łączy się z…',1,['karierą polityczną.','pokorą, pobożnością i oddaniem Bogu.','humorem i ironią.','zabawą dworską.'],'Świętość opiera się na cnocie i podporządkowaniu życia Bogu.','Pomyśl o pokorze, nie o sukcesie świeckim.'),
+      makeQ('SR_073','Język','Średniowieczny styl','medium','Cechy stylu tekstów średniowiecznych to często…',2,['potoczność i język reklamy.','slang miejski i skróty.','podniosłość, formułowość i silny związek z religią.','komiksowa lekkość dialogu.'],'Styl wielu tekstów epoki jest uroczysty i zakorzeniony w religii.','Szukaj cech podniosłych i wspólnotowych.'),
+      makeQ('SR_074','Konteksty','Egzamin Ewy Lipskiej','hard','Współczesne nawiązanie do średniowiecznych tematów może służyć przede wszystkim…',3,['dosłownemu odtworzeniu dawnej polszczyzny.','udowodnieniu, że nic się nie zmieniło.','zastąpieniu analizy utworu średniowiecznego.','pokazaniu kontrastu między dawną a współczesną wrażliwością.'],'Takie zestawienie uwydatnia różnice w myśleniu i obrazie człowieka.','Pomyśl o kontraście, nie o identyczności.'),
+      makeQ('SR_075','Daty i ramy','Szkolne podstawy','easy','Która data należy do podstawowych szkolnych punktów orientacyjnych przy omawianiu średniowiecza w Polsce?',0,['966','1772','1918','1989'],'Chrzest Polski w 966 roku to kluczowa data początku epoki w Polsce.','To data związana z początkiem chrześcijaństwa państwa polskiego.'),
+      makeQ('SR_076','Teksty religijne','Bogurodzica','medium','Jeżeli pytanie dotyczy refreniczności lub powtarzalności elementów pieśni, odnosi się do…',1,['cech kroniki.','organizacji tekstu przeznaczonego do wykonania wspólnego.','budowy dramatu antycznego.','wyłącznie filozofii św. Tomasza.'],'Powtarzalność wspiera śpiew i wspólnotowy odbiór pieśni.','Pomyśl o tekście, który łatwo wykonywać razem.'),
+      makeQ('SR_077','Wzorce osobowe','Święty vs asceta','hard','Które zdanie jest najtrafniejsze?',2,['Każdy rycerz jest zarazem ascetą.','Asceta i święty to pojęcia całkowicie niezależne.','Asceta może być przedstawiany jako święty, jeśli wyrzeczenie służy drodze do Boga.','Święty musi być zawsze władcą.'],'Asceza jest jedną z dróg realizacji ideału świętości.','Zastanów się nad relacją: część i całość, nie pełna tożsamość.'),
+      makeQ('SR_078','Filozofia','Augustyn i Tomasz','hard','Które zestawienie najlepiej rozróżnia szkolne skojarzenia z Augustynem i Tomaszem?',3,['Augustyn – etos rycerski, Tomasz – lament maryjny.','Augustyn – kronika, Tomasz – romans.','Augustyn – danse macabre, Tomasz – hagiografia.','Augustyn – introspekcja, Tomasz – porządkowanie relacji wiary i rozumu.'],'To najczęstsze, uproszczone szkolne przyporządkowanie.','Pomyśl o wnętrzu człowieka u Augustyna i scholastyce u Tomasza.'),
+      makeQ('SR_079','Teksty moralizatorskie','Rozmowa Mistrza Polikarpa ze Śmiercią','medium','Dlaczego groteskowy wygląd Śmierci w tym utworze jest ważny?',0,['Wzmacnia przestrogę i działa na wyobraźnię odbiorcy.','Ma tylko rozbawić bez żadnego sensu.','Służy opisowi piękna świata.','Pokazuje ideał rycerza.'],'Obrazowość i groza pomagają tekstowi pouczać.','Pomyśl o sile oddziaływania na odbiorcę.'),
+      makeQ('SR_080','Konteksty','Villon i przemijanie','medium','Który motyw łączy Villona z wieloma tekstami średniowiecznymi?',1,['beztroska zabawa bez refleksji.','przemijanie i kruchość ludzkiego życia.','wyłącznie polityka dynastyczna.','idealizacja wojny.'],'Refleksja nad przemijaniem to jeden z najważniejszych tematów epoki.','To pytanie o czas i los człowieka.'),
+      makeQ('SR_081','Język','Parafraza stylizowana','hard','Jeżeli zadanie każe rozpoznać archaizację w krótkiej stylizowanej wypowiedzi, najpierw warto sprawdzić…',2,['czy tekst ma rymy częstochowskie.','czy autor podpisał się pełnym nazwiskiem.','czy użyto dawnych form słów lub szyku zdań.','czy bohater ma miecz.'],'Archaizacja polega na naśladowaniu cech dawnego języka.','Skup się na języku, nie na fabule.'),
+      makeQ('SR_082','Wzorce osobowe','Kronikarze','medium','Co łączy kroniki Galla Anonima, Kadłubka i Długosza w szkolnym ujęciu?',0,['Budują pamięć historyczną i kreują wzorce postaci.','Są wyłącznie tekstami komicznymi.','Opisują tylko życie klasztorne.','Nie zawierają ocen bohaterów.'],'Każda z tych kronik współtworzy obraz dziejów i bohaterów wspólnoty.','Pomyśl o historii i wzorcach zarazem.'),
+      makeQ('SR_083','Teksty religijne','Bogurodzica a hymn','easy','Dlaczego „Bogurodzicę” wolno nazwać hymnem?',3,['Bo opisuje tylko prywatne przeżycia jednego bohatera.','Bo jest kroniką narodzin państwa.','Bo przedstawia dialog komiczny.','Bo ma uroczysty, podniosły i wspólnotowy charakter pieśni.'],'Hymniczność wiąże się z podniosłością i funkcją wspólnotową.','Pomyśl o podniosłym śpiewie wspólnoty.'),
+      makeQ('SR_084','Filozofia','Myślenie epoki','medium','Który zestaw pojęć najlepiej pasuje do średniowiecza?',1,['indywidualizm, bunt, swoboda obyczajowa.','teocentryzm, uniwersalizm, hierarchia.','industrializacja, urbanizacja, realizm.','racjonalizm oświeceniowy, sceptycyzm.'],'To trzy podstawowe słowa-klucze do opisu epoki.','Szukaj pojęć z podręcznikowego wprowadzenia do epoki.'),
+      makeQ('SR_085','Hagiografia','Św. Aleksy i Franciszek','hard','Najtrafniejsze porównanie Aleksego i Franciszka brzmi:',2,['Obaj realizują wzorzec rycerza.','Franciszek odrzuca religijność, Aleksy nie.','Obaj wiążą świętość z ubóstwem, ale akcentują je w nieco inny sposób.','Aleksy jest kronikarzem, a Franciszek władcą.'],'Obu łączy ubóstwo, choć w innym tonie i modelu świętości.','Szukaj podobieństwa z uwzględnieniem różnicy.'),
+      makeQ('SR_086','Teksty religijne','Skarga umierającego','medium','Jaki nastrój dominuje w tekstach związanych z ars moriendi?',0,['Powaga i moralna przestroga.','Lekki humor towarzyski.','Beztroska zabawa.','Sensacyjna przygoda.'],'To teksty przygotowujące człowieka na sprawy ostateczne.','Pomyśl, jaki ton pasuje do śmierci i sądu.'),
+      makeQ('SR_087','Konteksty','Zaświaty','hard','Jeśli w pytaniu zestawia się Dantego z tekstami o ars moriendi, wspólnym polem porównania będzie przede wszystkim…',1,['język młodzieżowy.','refleksja nad losem człowieka po śmierci.','motyw turnieju rycerskiego.','kronikarski opis dynastii.'],'Oba obszary prowadzą do namysłu nad końcem życia i zaświatami.','Szukaj wspólnej perspektywy eschatologicznej.'),
+      makeQ('SR_088','Teksty moralizatorskie','Śmierć','easy','Personifikacja to środek polegający na…',2,['ukrywaniu autora tekstu.','używaniu wyłącznie języka potocznego.','nadaniu pojęciu lub zjawisku cech osoby.','wprowadzeniu dat historycznych.'],'To właśnie dzięki personifikacji Śmierć może mówić i działać jak człowiek.','Pomyśl o „uczłowieczeniu” pojęcia.'),
+      makeQ('SR_089','Wzorce osobowe','Rycerz','medium','Która cecha NIE pasuje do klasycznego etosu rycerskiego?',3,['odwaga.','lojalność.','honor.','wygodnictwo.'],'Wygoda nie należy do podstawowych ideałów rycerskich.','Szukaj odpowiedzi odstającej od pozostałych.'),
+      makeQ('SR_090','Teksty religijne','Bogurodzica i archaizmy','hard','W zadaniu o archaizmach w „Bogurodzicy” najbezpieczniej unikać odpowiedzi, że archaizm to…',1,['stara forma językowa.','każdy trudniejszy wyraz niezależnie od epoki.','dawny element słownictwa lub formy.','ślad historycznego rozwoju polszczyzny.'],'Nie każdy trudny wyraz jest archaizmem.','Pamiętaj: trudność słowa to za mało.'),
+      makeQ('SR_091','Daty i ramy','Szkolne podstawy','medium','Które wydarzenie najlepiej łączy Polskę z początkiem kultury chrześcijańskiej omawianej w średniowieczu?',0,['chrzest Polski.','bitwa pod Wiedniem.','powstanie styczniowe.','wynalezienie druku.'],'To podstawowy punkt odniesienia w polskim średniowieczu.','Pomyśl o wydarzeniu religijnym i państwowym zarazem.'),
+      makeQ('SR_092','Konteksty','Kultura średniowieczna','medium','Dlaczego obrazy i teksty religijne w średniowieczu często się uzupełniały?',2,['Bo teksty nie miały żadnego znaczenia.','Bo obraz służył tylko ozdobie.','Bo wspólnie przekazywały prawdy religijne i moralne.','Bo zakazywano przedstawień religijnych.'],'Kultura epoki wykorzystywała różne środki do nauczania i kształtowania postaw.','Pomyśl o wspólnym celu dydaktycznym.'),
+      makeQ('SR_093','Wzorce osobowe','Władca','hard','Jeżeli kronikarz przedstawia władcę niemal bez wad, to najczęściej dlatego, że…',3,['nie zna innych środków stylistycznych.','chce rozbawić czytelnika przesadą.','unika wszelkiej oceny moralnej.','tworzy wzorzec parenetyczny, a nie obiektywny portret psychologiczny.'],'Kronika często modeluje ideał, nie realistyczną biografię.','Pomyśl o funkcji wychowawczej opisu.'),
+      makeQ('SR_094','Teksty religijne','Bogurodzica','easy','Który temat najmocniej łączy „Bogurodzicę” i inne teksty religijne średniowiecza?',1,['zabawa karnawałowa.','prośba o opiekę i zbawienie.','opis uczty dworskiej.','pochwała bogactwa.'],'To tekst modlitewny, a nie świecka rozrywka.','Pomyśl o funkcji religijnej.'),
+      makeQ('SR_095','Teksty moralizatorskie','Śmierć i równość','medium','Jaka myśl najlepiej wynika z motywu równości wobec śmierci?',0,['Stan społeczny nie chroni człowieka przed końcem życia.','Tylko biedni muszą myśleć o śmierci.','Władca może uniknąć przemijania.','Śmierć dotyczy tylko ludzi młodych.'],'To motyw podkreślający powszechność ludzkiego losu.','Nie patrz na różnice majątkowe; pomyśl o tym, co wspólne.'),
+      makeQ('SR_096','Hagiografia','Cel hagiografii','easy','Głównym celem hagiografii było przede wszystkim…',2,['rozbawienie odbiorcy.','opisanie mody dworskiej.','pokazanie wzoru świętego do naśladowania.','przekazanie dokładnych danych geograficznych.'],'Hagiografia ma funkcję dydaktyczną i wzorcotwórczą.','Pomyśl o świętym jako przykładzie dla odbiorcy.'),
+      makeQ('SR_097','Filozofia','Asceza i średniowiecze','medium','Dlaczego asceza była ceniona w średniowieczu?',3,['Bo prowadziła do sławy politycznej.','Bo gwarantowała bogactwo.','Bo rozwijała talent wojskowy.','Bo pozwalała skupić się na wartościach duchowych i oderwać od dóbr doczesnych.'],'Wyrzeczenie miało wspierać życie duchowe.','Pomyśl o opozycji: doczesność kontra duchowość.'),
+      makeQ('SR_098','Konteksty','Dante i symbolika','medium','Podróż w „Boskiej komedii” ma charakter symboliczny, ponieważ…',1,['opisuje tylko zwykłą wyprawę turystyczną.','przedstawia drogę człowieka ku poznaniu, oczyszczeniu i zbawieniu.','dotyczy wyłącznie polityki miejskiej.','jest kroniką podróży kupieckiej.'],'Wędrówka bohatera ma sens moralny i duchowy.','Szukaj znaczenia głębszego niż dosłowna podróż.'),
+      makeQ('SR_099','Język','Zmiany w polszczyźnie','hard','Rozpoznawanie archaizmów w tekstach średniowiecznych pomaga przede wszystkim…',0,['zobaczyć, jak zmieniał się język polski w czasie.','zastąpić interpretację utworu.','udowodnić, że dawniej nie istniała literatura.','ograniczyć analizę tylko do ortografii.'],'Archaizmy są śladem rozwoju języka i ważnym elementem interpretacji.','Pomyśl o historii języka, nie tylko o trudnych słowach.'),
+      makeQ('SR_100','Wzorce osobowe','Powtórzenie','easy','Który temat najlepiej spina większość średniowiecznych tekstów omawianych w szkole?',2,['wyłącznie rozrywka i zabawa.','obojętność wobec religii.','związek życia człowieka z porządkiem moralnym i religijnym.','zainteresowanie techniką wojenną ponad wszystko.'],'To szeroka, ale trafna synteza wielu tekstów i pojęć epoki.','Pomyśl o wspólnej osi: religia, moralność, sens życia.')
+    ];
+
+    const storage = (() => {
+      const memory = {};
+      try {
+        const key = '__medieval_test__';
+        window.localStorage.setItem(key, '1');
+        window.localStorage.removeItem(key);
+        return {
+          get(key, fallback) {
+            const raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          },
+          set(key, value) {
+            window.localStorage.setItem(key, JSON.stringify(value));
+          }
+        };
+      } catch (e) {
+        return {
+          get(key, fallback) {
+            return key in memory ? memory[key] : fallback;
+          },
+          set(key, value) {
+            memory[key] = value;
+          }
+        };
+      }
+    })();
+
+    const STORAGE_KEY = 'sredniowiecze_quiz_stats_v1';
+
+    const defaultStats = () => ({
+      testsTaken: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalWrong: 0,
+      perQuestion: {},
+      sessions: []
+    });
+
+    const state = {
+      stats: storage.get(STORAGE_KEY, defaultStats()),
+      session: null,
+      focusMode: false
+    };
+
+    const screens = {
+      menu: document.getElementById('menuScreen'),
+      test: document.getElementById('testScreen'),
+      summary: document.getElementById('summaryScreen')
+    };
+
+    const el = {
+      totalTests: document.getElementById('totalTests'),
+      overallAccuracy: document.getElementById('overallAccuracy'),
+      bestTopic: document.getElementById('bestTopic'),
+      worstTopic: document.getElementById('worstTopic'),
+      topicStats: document.getElementById('topicStats'),
+      progressLabel: document.getElementById('progressLabel'),
+      scoreLabel: document.getElementById('scoreLabel'),
+      timerLabel: document.getElementById('timerLabel'),
+      progressFill: document.getElementById('progressFill'),
+      categoryPill: document.getElementById('categoryPill'),
+      topicPill: document.getElementById('topicPill'),
+      difficultyPill: document.getElementById('difficultyPill'),
+      questionHeading: document.getElementById('questionHeading'),
+      answersBox: document.getElementById('answersBox'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      hintBox: document.getElementById('hintBox'),
+      showHintBtn: document.getElementById('showHintBtn'),
+      markLaterBtn: document.getElementById('markLaterBtn'),
+      nextQuestionBtn: document.getElementById('nextQuestionBtn'),
+      sessionModeLabel: document.getElementById('sessionModeLabel'),
+      avgTimeLabel: document.getElementById('avgTimeLabel'),
+      markedCountLabel: document.getElementById('markedCountLabel'),
+      summaryTopStats: document.getElementById('summaryTopStats'),
+      summaryTopicStats: document.getElementById('summaryTopicStats'),
+      wrongAnswersList: document.getElementById('wrongAnswersList'),
+      motivationText: document.getElementById('motivationText'),
+      focusToggle: document.getElementById('focusToggle'),
+      resetStatsBtn: document.getElementById('resetStatsBtn'),
+      newTestBtn: document.getElementById('newTestBtn'),
+      quickRepeatBtn: document.getElementById('quickRepeatBtn'),
+      repeatWrongBtn: document.getElementById('repeatWrongBtn'),
+      weakAreasBtn: document.getElementById('weakAreasBtn')
+    };
+
+    function saveStats() {
+      storage.set(STORAGE_KEY, state.stats);
+    }
+
+    function getQuestionStat(id) {
+      if (!state.stats.perQuestion[id]) {
+        state.stats.perQuestion[id] = {
+          shown: 0,
+          correct: 0,
+          wrong: 0,
+          lastShown: 0
+        };
+      }
+      return state.stats.perQuestion[id];
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function accuracy(correct, total) {
+      return total ? Math.round((correct / total) * 100) : 0;
+    }
+
+    function difficultyLabel(diff) {
+      return diff === 'easy' ? 'łatwy' : diff === 'medium' ? 'średni' : 'trudny';
+    }
+
+    function calculateTopicStats() {
+      const map = {};
+      questionsDB.forEach(q => {
+        const st = getQuestionStat(q.id);
+        if (!map[q.topic]) map[q.topic] = { shown: 0, correct: 0, wrong: 0 };
+        map[q.topic].shown += st.shown;
+        map[q.topic].correct += st.correct;
+        map[q.topic].wrong += st.wrong;
+      });
+
+      return Object.entries(map)
+        .map(([topic, val]) => ({
+          topic,
+          shown: val.shown,
+          correct: val.correct,
+          wrong: val.wrong,
+          total: val.correct + val.wrong,
+          pct: accuracy(val.correct, val.correct + val.wrong)
+        }))
+        .sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.topic.localeCompare(b.topic, 'pl');
+        });
+    }
+
+    function updateMenuStats() {
+      const topicStats = calculateTopicStats().filter(x => x.total > 0);
+      const totalAnswered = state.stats.totalAnswered || 0;
+      el.totalTests.textContent = state.stats.testsTaken || 0;
+      el.overallAccuracy.textContent = `${accuracy(state.stats.totalCorrect, totalAnswered)}%`;
+
+      if (topicStats.length) {
+        const sorted = [...topicStats].sort((a, b) => a.pct - b.pct || b.total - a.total);
+        el.worstTopic.textContent = `${sorted[0].topic} (${sorted[0].pct}%)`;
+        const best = [...sorted].reverse()[0];
+        el.bestTopic.textContent = `${best.topic} (${best.pct}%)`;
+      } else {
+        el.bestTopic.textContent = '—';
+        el.worstTopic.textContent = '—';
+      }
+
+      el.topicStats.innerHTML = '';
+      if (!topicStats.length) {
+        el.topicStats.innerHTML = `<div class="topic-stat"><span>Brak zapisanych prób</span><strong>0%</strong></div>`;
+        return;
+      }
+
+      topicStats.slice(0, 10).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'topic-stat';
+        row.innerHTML = `<span>${item.topic}</span><strong>${item.pct}%</strong>`;
+        el.topicStats.appendChild(row);
+      });
+    }
+
+    function weightedPick(pool, count, weakTopics = null) {
+      const targetRatios = [
+        { diff: 'easy', count: Math.round(count * 0.4) },
+        { diff: 'medium', count: Math.round(count * 0.4) },
+        { diff: 'hard', count: count - Math.round(count * 0.4) - Math.round(count * 0.4) }
+      ];
+
+      const selected = [];
+      const used = new Set();
+      const lastTopics = [];
+
+      function scoreQuestion(q) {
+        const st = getQuestionStat(q.id);
+        const attempts = st.correct + st.wrong;
+        const weakness = attempts ? (st.wrong + 1) / (st.correct + 1) : 1.4;
+        const freshness = !st.lastShown ? 1.4 : Math.min(2.2, 1 + (Date.now() - st.lastShown) / (1000 * 60 * 60 * 24 * 14));
+        const unseenBoost = st.shown === 0 ? 2.3 : 1;
+        const shownPenalty = 1 / (1 + st.shown * 0.45);
+        const weakTopicBoost = weakTopics && weakTopics.includes(q.topic) ? 2.1 : 1;
+        const topicPenalty = lastTopics.slice(-2).includes(q.topic) ? 0.35 : 1;
+        return (0.8 + Math.random() * 0.6) * weakness * freshness * unseenBoost * shownPenalty * weakTopicBoost * topicPenalty;
+      }
+
+      function pickFrom(list) {
+        const available = list.filter(q => !used.has(q.id));
+        if (!available.length) return null;
+        const weighted = available.map(q => ({ q, w: Math.max(0.01, scoreQuestion(q)) }));
+        const total = weighted.reduce((sum, item) => sum + item.w, 0);
+        let r = Math.random() * total;
+        for (const item of weighted) {
+          r -= item.w;
+          if (r <= 0) return item.q;
+        }
+        return weighted[weighted.length - 1].q;
+      }
+
+      targetRatios.forEach(group => {
+        for (let i = 0; i < group.count; i++) {
+          const candidate = pickFrom(pool.filter(q => q.difficulty === group.diff));
+          if (candidate) {
+            used.add(candidate.id);
+            selected.push(candidate);
+            lastTopics.push(candidate.topic);
+          }
+        }
+      });
+
+      while (selected.length < count) {
+        const candidate = pickFrom(pool);
+        if (!candidate) break;
+        used.add(candidate.id);
+        selected.push(candidate);
+        lastTopics.push(candidate.topic);
+      }
+
+      return shuffle(selected);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getWeakTopics(limit = 3) {
+      const stats = calculateTopicStats().filter(x => x.total > 0);
+      if (!stats.length) return [];
+      return stats
+        .sort((a, b) => a.pct - b.pct || b.wrong - a.wrong)
+        .slice(0, limit)
+        .map(x => x.topic);
+    }
+
+    function buildSessionQuestions(mode, customPool = null) {
+      const count = mode === 'standard' ? 30 : 10;
+      let pool = customPool || questionsDB;
+
+      if (mode === 'weak') {
+        const weak = getWeakTopics(4);
+        if (weak.length) {
+          pool = questionsDB.filter(q => weak.includes(q.topic));
+          if (pool.length < count) pool = questionsDB;
+          return weightedPick(pool, count, weak);
+        }
+      }
+
+      return weightedPick(pool, count);
+    }
+
+    function startSession(mode, predefined = null) {
+      const questions = predefined || buildSessionQuestions(mode);
+      state.session = {
+        mode,
+        questions,
+        currentIndex: 0,
+        correct: 0,
+        wrong: 0,
+        marked: new Set(),
+        answers: [],
+        startTime: Date.now(),
+        questionStart: Date.now(),
+        elapsedSeconds: 0,
+        timer: null
+      };
+
+      el.sessionModeLabel.textContent =
+        mode === 'standard' ? 'Standardowy test' :
+        mode === 'short' ? 'Krótka sesja' :
+        mode === 'weak' ? 'Słabe punkty' : 'Powtórka';
+
+      clearInterval(state.session.timer);
+      state.session.timer = setInterval(() => {
+        if (!state.session) return;
+        state.session.elapsedSeconds = Math.floor((Date.now() - state.session.startTime) / 1000);
+        el.timerLabel.textContent = `Czas: ${formatTime(state.session.elapsedSeconds)}`;
+        const avg = state.session.answers.length
+          ? Math.round(state.session.answers.reduce((s, x) => s + x.timeSpent, 0) / state.session.answers.length)
+          : 0;
+        el.avgTimeLabel.textContent = `${avg} s`;
+      }, 500);
+
+      showScreen('test');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const session = state.session;
+      const q = session.questions[session.currentIndex];
+      session.questionStart = Date.now();
+
+      el.progressLabel.textContent = `Pytanie ${session.currentIndex + 1} z ${session.questions.length}`;
+      el.scoreLabel.textContent = `Poprawne: ${session.correct} | Błędne: ${session.wrong}`;
+      const progress = Math.round((session.currentIndex / session.questions.length) * 100);
+      el.progressFill.style.width = `${progress}%`;
+      el.progressFill.parentElement.setAttribute('aria-valuenow', progress);
+
+      el.categoryPill.textContent = q.category;
+      el.topicPill.textContent = q.topic;
+      el.difficultyPill.textContent = `Poziom: ${difficultyLabel(q.difficulty)}`;
+      el.questionHeading.textContent = q.question;
+      el.feedbackBox.className = 'feedback';
+      el.feedbackBox.innerHTML = '';
+      el.hintBox.className = 'hint-box';
+      el.hintBox.textContent = q.hint;
+      el.nextQuestionBtn.classList.add('hidden');
+      el.markedCountLabel.textContent = session.marked.size;
+
+      el.answersBox.innerHTML = '';
+      q.answers.forEach((ans, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Odpowiedź ${idx + 1}: ${ans.text}`);
+        btn.innerHTML = `<strong style="display:block; margin-bottom:4px;">${String.fromCharCode(65 + idx)}.</strong><span>${ans.text}</span>`;
+        btn.addEventListener('click', () => answerQuestion(idx));
+        el.answersBox.appendChild(btn);
+      });
+
+      const qStat = getQuestionStat(q.id);
+      qStat.shown += 1;
+      qStat.lastShown = Date.now();
+      saveStats();
+
+      requestAnimationFrame(() => {
+        const firstBtn = el.answersBox.querySelector('.answer-btn');
+        if (firstBtn) firstBtn.focus();
+      });
+    }
+
+    function answerQuestion(index) {
+      const session = state.session;
+      const q = session.questions[session.currentIndex];
+      if (session.answers.some(a => a.questionId === q.id)) return;
+
+      const timeSpent = Math.max(1, Math.round((Date.now() - session.questionStart) / 1000));
+      const isCorrect = q.answers[index].correct;
+      const st = getQuestionStat(q.id);
+
+      if (isCorrect) {
+        session.correct += 1;
+        state.stats.totalCorrect += 1;
+        st.correct += 1;
+      } else {
+        session.wrong += 1;
+        state.stats.totalWrong += 1;
+        st.wrong += 1;
+      }
+
+      state.stats.totalAnswered += 1;
+      saveStats();
+
+      session.answers.push({
+        questionId: q.id,
+        chosenIndex: index,
+        correctIndex: q.answers.findIndex(a => a.correct),
+        correct: isCorrect,
+        timeSpent,
+        question: q
+      });
+
+      const buttons = [...el.answersBox.querySelectorAll('.answer-btn')];
+      buttons.forEach((btn, idx) => {
+        btn.classList.add('locked');
+        btn.disabled = true;
+        if (idx === index && isCorrect) btn.classList.add('correct');
+        if (idx === index && !isCorrect) btn.classList.add('incorrect');
+        if (idx !== index && q.answers[idx].correct) btn.classList.add('reveal-correct');
+      });
+
+      el.scoreLabel.textContent = `Poprawne: ${session.correct} | Błędne: ${session.wrong}`;
+      const avg = Math.round(session.answers.reduce((s, x) => s + x.timeSpent, 0) / session.answers.length);
+      el.avgTimeLabel.textContent = `${avg} s`;
+
+      const selectedAnswer = q.answers[index];
+      el.feedbackBox.className = `feedback show ${isCorrect ? 'success' : 'error'}`;
+      el.feedbackBox.innerHTML = `
+        <h3>${isCorrect ? 'Świetnie!' : 'OK, przyjrzyjmy się temu razem.'}</h3>
+        <p style="margin-bottom:8px;">${selectedAnswer.explanation}</p>
+        <p><strong>Wyjaśnienie:</strong> ${q.correctExplanation}</p>
+      `;
+      el.nextQuestionBtn.classList.remove('hidden');
+      el.nextQuestionBtn.focus();
+    }
+
+    function goNext() {
+      const session = state.session;
+      if (!session) return;
+      if (session.currentIndex < session.questions.length - 1) {
+        session.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishSession();
+      }
+    }
+
+    function finishSession() {
+      const session = state.session;
+      clearInterval(session.timer);
+      const totalTime = Math.max(1, Math.floor((Date.now() - session.startTime) / 1000));
+      state.stats.testsTaken += 1;
+      state.stats.sessions.push({
+        mode: session.mode,
+        total: session.questions.length,
+        correct: session.correct,
+        wrong: session.wrong,
+        totalTime,
+        date: Date.now()
+      });
+      state.stats.sessions = state.stats.sessions.slice(-30);
+      saveStats();
+
+      renderSummary(totalTime);
+      updateMenuStats();
+      showScreen('summary');
+    }
+
+    function getSessionTopicBreakdown() {
+      const map = {};
+      state.session.answers.forEach(ans => {
+        const topic = ans.question.topic;
+        if (!map[topic]) map[topic] = { total: 0, correct: 0, wrong: 0 };
+        map[topic].total += 1;
+        if (ans.correct) map[topic].correct += 1;
+        else map[topic].wrong += 1;
+      });
+      return Object.entries(map)
+        .map(([topic, val]) => ({
+          topic,
+          total: val.total,
+          correct: val.correct,
+          wrong: val.wrong,
+          pct: accuracy(val.correct, val.total)
+        }))
+        .sort((a, b) => a.pct - b.pct || b.wrong - a.wrong);
+    }
+
+    function renderSummary(totalTime) {
+      const session = state.session;
+      const pct = accuracy(session.correct, session.questions.length);
+      const avgTime = Math.round(session.answers.reduce((s, x) => s + x.timeSpent, 0) / session.answers.length);
+      const topicBreakdown = getSessionTopicBreakdown();
+      const wrongAnswers = session.answers.filter(a => !a.correct);
+
+      el.summaryTopStats.innerHTML = `
+        <div class="topic-stat"><span>Poprawne odpowiedzi</span><strong>${session.correct}</strong></div>
+        <div class="topic-stat"><span>Błędne odpowiedzi</span><strong>${session.wrong}</strong></div>
+        <div class="topic-stat"><span>Wynik procentowy</span><strong>${pct}%</strong></div>
+        <div class="topic-stat"><span>Łączny czas</span><strong>${formatTime(totalTime)}</strong></div>
+        <div class="topic-stat"><span>Średni czas na pytanie</span><strong>${avgTime} s</strong></div>
+        <div class="topic-stat"><span>Oznaczone „na później”</span><strong>${session.marked.size}</strong></div>
+      `;
+
+      el.motivationText.textContent =
+        pct >= 90 ? 'Świetnie! Bardzo dobrze orientujesz się w najważniejszych pojęciach i tekstach średniowiecza.' :
+        pct >= 70 ? 'Bardzo dobrze — warto jeszcze utrwalić słabsze tematy i poćwiczyć rozpoznawanie gatunków oraz motywów.' :
+        'Spokojnie, to dobry punkt wyjścia. Najlepiej wrócić do tematów z największą liczbą błędów i zrobić krótką powtórkę.';
+
+      el.summaryTopicStats.innerHTML = '';
+      topicBreakdown.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'review-item';
+        row.innerHTML = `
+          <div class="badge">${item.topic}</div>
+          <p style="margin:8px 0 0;"><strong>Skuteczność:</strong> ${item.pct}% | <strong>Poprawne:</strong> ${item.correct} | <strong>Błędy:</strong> ${item.wrong}</p>
+        `;
+        el.summaryTopicStats.appendChild(row);
+      });
+
+      if (!topicBreakdown.length) {
+        el.summaryTopicStats.innerHTML = `<div class="review-item">Brak danych o tematach w tej sesji.</div>`;
+      }
+
+      el.wrongAnswersList.innerHTML = '';
+      if (!wrongAnswers.length) {
+        el.wrongAnswersList.innerHTML = `<div class="review-item">Bez błędnych odpowiedzi w tej sesji — bardzo dobry wynik.</div>`;
+      } else {
+        wrongAnswers.forEach(item => {
+          const correctAnswer = item.question.answers[item.correctIndex];
+          const wrap = document.createElement('div');
+          wrap.className = 'review-item';
+          wrap.innerHTML = `
+            <div class="badge">${item.question.topic}</div>
+            <p style="margin:8px 0;"><strong>Pytanie:</strong> ${item.question.question}</p>
+            <p style="margin:8px 0;"><strong>Poprawna odpowiedź:</strong> ${correctAnswer.text}</p>
+            <p style="margin:8px 0 0;"><strong>Wyjaśnienie:</strong> ${item.question.correctExplanation}</p>
+          `;
+          el.wrongAnswersList.appendChild(wrap);
+        });
+      }
+    }
+
+    function markCurrentForLater() {
+      const session = state.session;
+      const q = session.questions[session.currentIndex];
+      if (session.marked.has(q.id)) {
+        session.marked.delete(q.id);
+        el.markLaterBtn.textContent = 'Oznacz: wrócę do tego';
+      } else {
+        session.marked.add(q.id);
+        el.markLaterBtn.textContent = 'Usunięto? Nie — oznaczone';
+      }
+      el.markedCountLabel.textContent = session.marked.size;
+    }
+
+    function syncMarkButton() {
+      if (!state.session) return;
+      const q = state.session.questions[state.session.currentIndex];
+      el.markLaterBtn.textContent = state.session.marked.has(q.id)
+        ? 'Usunięto? Nie — oznaczone'
+        : 'Oznacz: wrócę do tego';
+    }
+
+    function toggleFocus() {
+      state.focusMode = !state.focusMode;
+      document.body.classList.toggle('focus', state.focusMode);
+      el.focusToggle.textContent = `Tryb focus: ${state.focusMode ? 'włączony' : 'wyłączony'}`;
+    }
+
+    function resetStats() {
+      if (!confirm('Czy na pewno wyczyścić wszystkie statystyki?')) return;
+      state.stats = defaultStats();
+      saveStats();
+      updateMenuStats();
+    }
+
+    function startWrongRepeat() {
+      if (!state.session) return;
+      const wrong = state.session.answers.filter(a => !a.correct).map(a => a.question);
+      if (!wrong.length) {
+        alert('W tej sesji nie było błędnych odpowiedzi.');
+        return;
+      }
+      const count = Math.min(10, wrong.length);
+      startSession('repeat', shuffle(wrong).slice(0, count));
+    }
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        startSession(mode);
+      });
+    });
+
+    el.showHintBtn.addEventListener('click', () => {
+      el.hintBox.classList.toggle('show');
+    });
+
+    el.markLaterBtn.addEventListener('click', () => {
+      markCurrentForLater();
+    });
+
+    el.nextQuestionBtn.addEventListener('click', goNext);
+    el.focusToggle.addEventListener('click', toggleFocus);
+    el.resetStatsBtn.addEventListener('click', resetStats);
+    el.newTestBtn.addEventListener('click', () => showScreen('menu'));
+    el.quickRepeatBtn.addEventListener('click', () => startSession('short'));
+    el.repeatWrongBtn.addEventListener('click', startWrongRepeat);
+    el.weakAreasBtn.addEventListener('click', () => startSession('weak'));
+
+    document.addEventListener('keydown', (e) => {
+      if (screens.test.classList.contains('active') && e.key === 'ArrowRight' && !el.nextQuestionBtn.classList.contains('hidden')) {
+        goNext();
+      }
+    });
+
+    const originalRenderQuestion = renderQuestion;
+    renderQuestion = function() {
+      originalRenderQuestion();
+      syncMarkButton();
+    };
+
+    updateMenuStats();
+  </script>
+</body>
+</html>
