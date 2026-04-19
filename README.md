@@ -28,11 +28,7 @@ Projekt tworzony z myślą o moim synu — i o każdym uczniu, który chce powt�
 ### Sposób 2 — online przez GitHub Pages
 Jeśli repozytorium ma włączone GitHub Pages, otwórz stronę główną projektu i kliknij temat, który Cię interesuje.
 
-Adres: `https://TWOJ-LOGIN.github.io/liceum-quizy/`
-
-> **Jak włączyć GitHub Pages?**  
-> Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder: `/ (root)` → Save.  
-> Po minucie strona będzie dostępna pod powyższym adresem.
+Adres: `https://n0081183.github.io/liceum-quizy/
 
 ## 📱 Wymagania
 
